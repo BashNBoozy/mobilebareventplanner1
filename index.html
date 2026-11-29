@@ -771,7 +771,7 @@ function renderResults(){
     : fmt(R.drinkers)+' drinking guests × ~'+pr+' drinks each'+(R.mockD>0?' + '+fmt(R.nonDrinkers)+' non-drinkers × ~'+trim(Math.round(R.mockPer*10)/10)+' mocktails each':'')+' = '+fmt(R.base)+' drinks'+bufTxt+' Pours: '+trim(num(S.pourSpirit,1.5))+' oz liquor, '+trim(num(S.pourWine,5))+' oz wine, 12 oz beer.';
   h+='<p class="foot">'+foot+' Everything is rounded up to whole containers. Estimates only — always confirm with your venue and local rules.</p>';
   h+='<div id="fallbackBox"></div>';
-  h+='<div class="promo"><h3><span class="sp">✦</span> Starting your own mobile bar? <span class="sp">✦</span></h3><p>Real advice from real experience — pricing, setup &amp; bookings.</p><p>No gatekeeping, no fluff 🥂</p><a class="cta" href="https://stan.store/themobilebarjourney" target="_blank" rel="noopener">Visit The Mobile Bar Journey →</a><span class="ig">@themobilebarjourney on Instagram</span></div></div>';
+  h+='<div class="promo"><h3><span class="sp">✦</span> Starting your own mobile bar? <span class="sp">✦</span></h3><p>Real advice from real experience — pricing, setup &amp; bookings.</p><p>No gatekeeping, no fluff</p><a class="cta" href="https://stan.store/themobilebarjourney" target="_blank" rel="noopener">Visit The Mobile Bar Journey →</a><span class="ig">@themobilebarjourney on Instagram</span></div></div>';
   $("#results").innerHTML=h;
   $("#copyBtn").addEventListener("click",function(){copyList(R,title,date)});
   updateDynamicUI(R);
