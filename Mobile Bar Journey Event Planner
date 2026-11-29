@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mobile Bar Journey Event Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f0e8; --card:#fbf9f4; --ink:#2a2826; --muted:#6e675e; --line:#e4ddd0;
+  --accent:#2a2826; --accent-ink:#f8f4ec; --accent-soft:#efe6d4; --gold:#b08d57; --gold-deep:#8a6a37; --ok:#2d6a58; --warn:#8a5a00; --warn-bg:#fff4d6;
+  --beer:#c98a1b; --wine:#7d2343; --cock:#2d6a58;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;letter-spacing:.01em;margin:0}
+button,input,select{font:inherit;color:inherit}
+header.top{padding:18px 18px 8px;max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;flex:none;border-radius:50%;background:#fbf9f4;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.brand h1{font-size:22px;line-height:1.02;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.brand h1 small{display:block;font-size:12.5px;letter-spacing:.32em;font-weight:600}
+.brand h1 span{display:block;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.28em;color:var(--gold-deep);font-weight:700;margin-top:5px}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.savebar{max-width:1180px;margin:4px auto 0;padding:0 14px}
+.savebar .card{margin:0;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.savebar h2{font-size:20px;margin:0}
+.savebar .hint{margin:2px 0 0}
+.saved{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.saved select{max-width:230px}
+@media(max-width:600px){.saved{width:100%}.saved select{flex:1 1 100%;max-width:none;min-width:0}.saved .btn{flex:1}}
+.grid{max-width:1180px;margin:0 auto;padding:8px 14px 90px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)} .results{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto} #jump{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:23px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .n{font-family:Inter;font-size:12px;font-weight:700;background:var(--gold);color:#fff;border-radius:99px;width:22px;height:22px;display:inline-grid;place-items:center}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.row.three{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:420px){.row.three{grid-template-columns:1fr 1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+label.f.full{grid-column:1/-1}
+input[type=text],input[type=number],input[type=date],select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.stepper{display:flex;align-items:stretch}
+.stepper input{border-radius:0;text-align:center;border-left:0;border-right:0;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper button{width:44px;border:1px solid var(--line);background:#f3ece2;font-size:20px;font-weight:600;cursor:pointer}
+.stepper button:first-child{border-radius:10px 0 0 10px}.stepper button:last-child{border-radius:0 10px 10px 0}
+.seg{display:flex;background:#efe7db;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:9px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:40px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.two{display:grid;grid-template-columns:1fr 1fr}
+@media(min-width:700px){.seg.two{grid-template-columns:repeat(4,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip.pick{color:var(--muted);text-decoration:line-through}
+.chip.pick.on{background:var(--ink);color:#fff;border-color:var(--ink);text-decoration:none}
+.share{margin-top:10px}
+.share .lbl{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+.share .lbl b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px;margin:0}
+.share.beer input{accent-color:var(--beer)}.share.wine input{accent-color:var(--wine)}.share.cocktail input{accent-color:var(--cock)}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:8px;background:#eee}
+.bar i{display:block;height:100%}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}
+.toggle span{font-weight:600;font-size:14px}.toggle small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:#d6ccbe;border-radius:99px;transition:.15s}
+.switch i:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+i{background:var(--gold)}.switch input:checked+i:after{transform:translateX(20px)}
+.sub{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px}
+.sig{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+.sig-head{display:grid;grid-template-columns:1fr 115px 130px 36px;gap:6px;align-items:center}
+.sig.mock{border-color:#bcd3c9;background:#f7fbf9}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);background:#e3efe9;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.sig-name{font-weight:600}
+.ings{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.ing{display:grid;grid-template-columns:1fr 70px 46px 110px 30px;gap:5px;align-items:center}
+.ing input,.ing select{min-height:38px;padding:7px 8px;font-size:15px}
+.ing .unit{font-size:12px;color:var(--muted)}
+@media(max-width:560px){
+  .ing{grid-template-columns:80px 50px 1fr 30px;grid-template-areas:"name name name x" "amt unit type type";border-bottom:1px dashed var(--line);padding-bottom:6px}
+  .ing [data-g=name]{grid-area:name}.ing [data-g=amt]{grid-area:amt}.ing .unit{grid-area:unit}.ing [data-g=type]{grid-area:type}.ing .icon{grid-area:x}
+  .sig-head{grid-template-columns:1fr 1fr 36px}.sig-head .sig-name{grid-column:1/3}
+  .sig-head [data-f=kind]{grid-column:1;grid-row:2}.sig-head [data-f=weight]{grid-column:2/4;grid-row:2}
+}
+.icon{border:0;background:#f1e9de;border-radius:9px;width:34px;height:34px;font-size:18px;cursor:pointer;color:var(--muted)}
+.icon.sm{width:30px;height:30px;font-size:16px}
+.icon:hover{background:var(--accent-soft);color:var(--gold-deep)}
+.link{border:0;background:none;color:var(--gold-deep);font-weight:600;padding:8px 2px 2px;cursor:pointer;font-size:14px}
+.addsig{display:flex;gap:6px;margin-top:6px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:7px 11px;font-size:13.5px}
+.btn.danger{background:#fff;color:#a1261b;border:1px solid #efc9c3}
+.empty{color:var(--muted);font-size:14px;margin:4px 0 8px}
+.dim{opacity:.55}
+details.card summary{cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:650;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary:after{content:"＋";float:right;color:var(--muted)}
+details[open].card summary:after{content:"－"}
+.spmix{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}
+
+/* results */
+.results .card{background:#fff}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.rhead h2{font-size:28px}
+.rhead .meta{color:var(--muted);font-size:13.5px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(5,1fr)}}
+.tile{background:#2a2826;color:#f8f4ec;border-radius:12px;padding:10px 10px 9px}
+.tile b{display:block;font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--gold);font-weight:600}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0;font-weight:500}
+.group{margin-top:16px}
+.group h3{font-size:20px;display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--gold)}
+.group h3 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+table.list{width:100%;border-collapse:collapse}
+table.list td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.list td:first-child{font-weight:600;width:42%}
+table.list td.buy{font-weight:700;font-variant-numeric:tabular-nums}
+table.list .d{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:1px}
+.sigout{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sigout b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sigout small{display:block;color:var(--muted);font-size:12.5px}
+.promo{margin-top:18px;background:#2a2826;color:#f8f4ec;border-radius:14px;padding:18px 18px 16px;text-align:center}
+.promo h3{font-size:24px;color:#f8f4ec;margin-bottom:6px}
+.promo p{margin:0 0 4px;font-size:14px;color:#e4dccd}
+.promo .sp{color:var(--gold)}
+.promo a.cta{display:inline-block;margin-top:12px;background:var(--gold);color:#1f1d1b;font-weight:700;text-decoration:none;border-radius:99px;padding:11px 20px}
+.promo .ig{display:block;margin-top:10px;font-size:13px;color:var(--gold)}
+.foot{color:var(--muted);font-size:12.5px;margin-top:14px;line-height:1.5}
+#jump{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:99px;padding:12px 20px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.show{opacity:1}
+textarea.fallback{width:100%;height:220px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px}
+@media print{.savebar,#jump,.inputs,.btn{display:none!important}.grid{display:block}.results{position:static;max-height:none}}
+
+/* access gate */
+.gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px 16px}
+body.locked .gate{display:flex}
+body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{display:none!important}
+.gate .card{max-width:400px;width:100%;text-align:center;padding:28px 22px 24px;background:#fff}
+.gate .logo{margin:0 auto 14px}
+.gate h1{font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.gate h1 small{display:block;font-size:12.5px;letter-spacing:.32em;font-weight:600}
+.gate h1 span{display:block;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.28em;color:var(--gold-deep);font-weight:700;margin-top:5px}
+.gate p{color:var(--muted);font-size:14px;margin:14px 0 0}
+.gate input[type=text]{text-align:center;text-transform:uppercase;letter-spacing:.14em;font-weight:600;margin:16px 0 10px}
+.gate .btn{width:100%}
+.gate .err{color:#a1261b;font-size:13.5px;font-weight:500;min-height:20px;margin:10px 0 0}
+.gate .buy{display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.gate .buy a{color:var(--gold-deep);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="card">
+    <div class="logo" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2a2826" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h22L19 22z"/><path d="M19 22v11M13.5 33h11"/><path d="M24.5 10l4-5"/><circle cx="29.3" cy="4.3" r="1.6"/><path d="M33 15l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#b08d57" stroke="#b08d57" stroke-width=".6"/><path d="M6 19l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="#b08d57" stroke="#b08d57" stroke-width=".6"/></svg></div>
+    <h1><small>The</small>Mobile Bar Journey<span>Event Planner</span></h1>
+    <p>Enter the access code from your purchase email.</p>
+    <form id="gateForm" autocomplete="off">
+      <input type="text" id="gateCode" placeholder="Access code" aria-label="Access code" autocapitalize="characters" spellcheck="false">
+      <button class="btn" type="submit">Unlock planner</button>
+      <div class="err" id="gateErr" role="alert"></div>
+    </form>
+    <div class="buy">Don't have a code? <a href="https://stan.store/themobilebarjourney" target="_blank" rel="noopener">Get the planner →</a></div>
+  </div>
+</div>
+
+<script>
+/* ---------- access code gate ----------
+   Codes are stored as hashes, not plain text. To add or change a code, ask Claude for a new hash.
+   Buyers can also unlock with a link: https://mobile-bar-event-planner.vercel.app/?code=YOURCODE */
+(function(){
+  var CODES=["kta8ej3z7z"]; // CHEERS2027
+  var KEY="mbj.access";
+  function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+  function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+  function valid(code){return CODES.indexOf(hash(norm(code)))>-1}
+  function remember(code){try{localStorage.setItem(KEY,hash(norm(code)))}catch(e){}}
+  function unlock(){document.body.classList.remove("locked");window.scrollTo(0,0)}
+  var saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
+  if(saved&&CODES.indexOf(saved)>-1) unlock();
+  var m=location.search.match(/[?&]code=([^&#]*)/);
+  if(m){
+    var c=""; try{c=decodeURIComponent(m[1].replace(/\+/g," "))}catch(e){}
+    if(valid(c)){remember(c);unlock();}
+    try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+  }
+  document.getElementById("gateForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var input=document.getElementById("gateCode"), err=document.getElementById("gateErr");
+    if(!norm(input.value)){err.textContent="Type your access code first.";input.focus();return;}
+    if(valid(input.value)){remember(input.value);err.textContent="";unlock();}
+    else{err.textContent="That code didn't work. Check your purchase email and try again.";input.select();}
+  });
+})();
+</script>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2a2826" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h22L19 22z"/><path d="M19 22v11M13.5 33h11"/><path d="M24.5 10l4-5"/><circle cx="29.3" cy="4.3" r="1.6"/><path d="M33 15l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#b08d57" stroke="#b08d57" stroke-width=".6"/><path d="M6 19l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="#b08d57" stroke="#b08d57" stroke-width=".6"/></svg></div>
+    <div><h1><small>The</small>Mobile Bar Journey<span>Event Planner</span></h1>
+    <p>Real numbers for your bar — a smart starting point for your shopping list.</p></div>
+  </div>
+</header>
+<div class="savebar"><div class="card">
+  <div>
+    <h2>My events</h2>
+    <p class="hint">Name your event in step 1, then tap <b>Save event</b> to come back to it later. Saved on this device and browser only.</p>
+  </div>
+  <div class="saved">
+    <select id="savedSel" aria-label="Open a saved event"><option value="">Open a saved event…</option></select>
+    <button class="btn sm" id="saveBtn" type="button">Save event</button>
+    <button class="btn sm ghost" id="newBtn" type="button">Start new event</button>
+    <button class="btn sm danger" id="delBtn" type="button" hidden>Delete saved event</button>
+  </div>
+</div></div>
+
+<main class="grid">
+<section class="inputs">
+
+  <div class="card">
+    <h2><span class="n">1</span>The event</h2>
+    <div class="row">
+      <label class="f full">Event name<input type="text" data-bind="eventName" placeholder="e.g. Smith Wedding"></label>
+      <label class="f">Date<input type="date" data-bind="eventDate"></label>
+      <label class="f">Bar open (hours)
+        <div class="stepper"><button type="button" data-step="hours" data-d="-0.5" aria-label="Fewer hours">−</button><input type="number" inputmode="decimal" data-bind="hours" min="0.5" max="12" step="0.5"><button type="button" data-step="hours" data-d="0.5" aria-label="More hours">+</button></div>
+      </label>
+      <label class="f">Total guests
+        <div class="stepper"><button type="button" data-step="guests" data-d="-5" aria-label="Fewer guests">−</button><input type="number" inputmode="numeric" data-bind="guests" min="1" max="5000" step="1"><button type="button" data-step="guests" data-d="5" aria-label="More guests">+</button></div>
+      </label>
+      <label class="f"><span id="ndLbl">Not drinking (%)</span><input type="number" inputmode="numeric" data-bind="nonDrinkPct" min="0" max="90" step="1"></label>
+    </div>
+    <p class="hint"><span id="ndHint">Not drinking = kids, designated drivers, non-drinkers.</span> <span id="drinkersNote"></span></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Drinking style</h2>
+    <div class="seg" data-seg="style">
+      <button type="button" data-v="light">Light</button>
+      <button type="button" data-v="moderate">Moderate</button>
+      <button type="button" data-v="heavy">Party</button>
+    </div>
+    <p class="hint" id="styleHint"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Bar setup</h2>
+    <div class="seg two" data-seg="barType">
+      <button type="button" data-v="full">Full bar</button>
+      <button type="button" data-v="limited">Beer, wine + signatures</button>
+      <button type="button" data-v="beerwine">Beer &amp; wine</button>
+      <button type="button" data-v="mocktail">Mocktail bar</button>
+    </div>
+    <p class="hint" id="barHint"></p>
+
+    <div id="spiritPickRow">
+      <div class="sub">Liquors you're offering</div>
+      <div class="chips" id="spiritPick"></div>
+      <p class="hint" style="margin-top:0">For standard mixed drinks. Tap to turn one off. Signature recipes add their own liquor.</p>
+    </div>
+
+    <div id="alcOpts">
+    <div class="sub">What will people drink?</div>
+    <p class="hint" style="margin-top:0">Share of all drinks poured. Pick the closest crowd, then fine-tune.</p>
+    <div class="chips" id="mixPresets">
+      <button type="button" class="chip" data-preset="balanced">Balanced</button>
+      <button type="button" class="chip" data-preset="beer">Beer crowd</button>
+      <button type="button" class="chip" data-preset="wine">Wine crowd</button>
+      <button type="button" class="chip" data-preset="cocktail">Cocktail crowd</button>
+    </div>
+    <div class="share beer"><div class="lbl">Beer <b data-out="mix.beer"></b></div><input type="range" min="0" max="100" step="1" data-share="mix.beer" aria-label="Beer share"></div>
+    <div class="share wine"><div class="lbl">Wine <b data-out="mix.wine"></b></div><input type="range" min="0" max="100" step="1" data-share="mix.wine" aria-label="Wine share"></div>
+    <div class="share cocktail" id="cocktailShare"><div class="lbl">Cocktails <b data-out="mix.cocktail"></b></div><input type="range" min="0" max="100" step="1" data-share="mix.cocktail" aria-label="Cocktail share"></div>
+    <div class="bar" id="mixBar"></div>
+    <label class="toggle"><span>Include hard seltzer<small>About 30% of the beer share goes to seltzers like White Claw</small></span>
+      <span class="switch"><input type="checkbox" data-bind="seltzer"><i></i></span></label>
+    <label class="toggle"><span>NA beer<small>A little non-alcoholic beer for non-drinkers and drivers</small></span>
+      <span class="switch"><input type="checkbox" data-bind="naBeer"><i></i></span></label>
+
+    <div id="sigShareRow" class="share"><div class="lbl">Of the cocktails, signature drinks <b data-out="sigShare"></b></div><input type="range" min="0" max="100" step="5" data-bind="sigShare" aria-label="Signature share of cocktails">
+      <p class="hint">The rest are standard mixed drinks (vodka soda, rum &amp; coke…).</p></div>
+
+    <div class="sub">Which wine?</div>
+    <div class="seg" data-seg="wineStyle">
+      <button type="button" data-v="white">Mostly white</button>
+      <button type="button" data-v="even">Half &amp; half</button>
+      <button type="button" data-v="red">Mostly red</button>
+    </div>
+    <label class="toggle"><span>Include rosé<small>Adds a few bottles of rosé to the wine</small></span>
+      <span class="switch"><input type="checkbox" data-bind="rose"><i></i></span></label>
+    </div>
+
+    <label class="toggle"><span><span id="champLbl">Champagne toast</span><small id="champSub">One pour per drinking guest, on top of everything else. Non-drinkers get sparkling cider.</small></span>
+      <span class="switch"><input type="checkbox" data-bind="champagne"><i></i></span></label>
+  </div>
+
+  <div class="card" id="sigCard">
+    <h2><span class="n">4</span>Signature drinks &amp; mocktails</h2>
+    <p class="hint" id="sigHint" style="margin:-4px 0 10px">Enter each recipe for <b>one drink</b>. Amounts are in ounces unless the unit says otherwise.</p>
+    <div id="sigList"></div>
+    <div class="addsig">
+      <select id="presetSel" aria-label="Recipe to add"></select>
+      <button class="btn" id="addSigBtn" type="button">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>Ice &amp; extras</h2>
+    <div class="seg" data-seg="weather">
+      <button type="button" data-v="indoor">Indoors</button>
+      <button type="button" data-v="outdoor">Outdoors</button>
+      <button type="button" data-v="hot">Hot day</button>
+    </div>
+    <label class="toggle"><span>Freezer on site<small>A big freezer to store the ice means less melts, so you need less</small></span>
+      <span class="switch"><input type="checkbox" data-bind="freezer"><i></i></span></label>
+    <label class="toggle"><span>Chilling drinks on ice<small>Beer &amp; white wine in tubs or coolers</small></span>
+      <span class="switch"><input type="checkbox" data-bind="chill"><i></i></span></label>
+    <div class="sub">Water</div>
+    <div class="seg" data-seg="water">
+      <button type="button" data-v="jugs">Gallon jugs</button>
+      <button type="button" data-v="bottled">Bottled</button>
+      <button type="button" data-v="none">None</button>
+    </div>
+    <p class="hint" id="waterHint"></p>
+    <label class="toggle"><span>Include cups &amp; napkins<small>Adds a supplies section to the list</small></span>
+      <span class="switch"><input type="checkbox" data-bind="supplies"><i></i></span></label>
+    <div class="share" style="margin-top:4px"><div class="lbl">Safety buffer <b data-out="buffer"></b></div><input type="range" min="0" max="30" step="5" data-bind="buffer" aria-label="Safety buffer"></div>
+    <p class="hint">Extra on top of the estimate so you don't run dry. 10% is typical.</p>
+  </div>
+
+  <details class="card">
+    <summary>Advanced settings</summary>
+    <div class="row three" style="margin-top:12px">
+      <label class="f">Liquor pour (oz)<input type="number" inputmode="decimal" step="0.25" min="0.5" max="4" data-bind="pourSpirit"></label>
+      <label class="f">Wine pour (oz)<input type="number" inputmode="decimal" step="0.5" min="2" max="9" data-bind="pourWine"></label>
+      <label class="f">Toast pour (oz)<input type="number" inputmode="decimal" step="0.5" min="1" max="6" data-bind="pourToast"></label>
+      <label class="f">Mixer per drink (oz)<input type="number" inputmode="decimal" step="0.5" min="0" max="10" data-bind="mixerOz"></label>
+      <label class="f">Water per guest (oz)<input type="number" inputmode="decimal" step="0.5" min="0" max="64" data-bind="waterPer"></label>
+      <label class="f">Mocktails vs. drinks (%)<input type="number" inputmode="numeric" step="5" min="0" max="200" data-bind="mockPct"></label>
+      <label class="f" style="grid-column:span 2">Drinks per drinking guest (override)<input type="number" inputmode="decimal" step="0.5" min="0" max="20" data-bind="override" placeholder="Leave blank for auto"></label>
+    </div>
+    <div class="sub">Full-bar liquor mix (%)</div>
+    <div class="spmix" id="spiritMix"></div>
+    <p class="hint">Used for standard mixed drinks only. Signature recipes add their own liquor.</p>
+    <p class="hint">"Water per guest" is for a typical 5-hour event (8.5 oz ≈ 8 gallons for 120 guests). Longer or hotter events add a little.</p>
+    <p class="hint">"Mocktails vs. drinks": mocktail drinkers usually keep pace with everyone else (100%). Lower it for a crowd that sips less.</p>
+    <button class="link" id="resetAdv" type="button">Reset advanced to defaults</button>
+  </details>
+
+</section>
+
+<section class="results" id="results" aria-live="polite"></section>
+</main>
+
+<button class="btn" id="jump" type="button">See shopping list ↓</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(s,el){return (el||document).querySelector(s)};
+var $$ = function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
+var clamp = function(v,a,b){return Math.min(b,Math.max(a,v))};
+var num = function(v,d){var n=parseFloat(v);return isFinite(n)?n:d};
+var fmt = function(n){return Math.round(n).toLocaleString()};
+var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var clone = function(o){return JSON.parse(JSON.stringify(o))};
+
+var OZ750=25.36, OZ175=59.17, OZ1L=33.81;
+
+var STYLES={
+  light:{first:1,rest:0.75,hint:"Sipping crowd — about 1 drink the first hour, then roughly 3 every 4 hours."},
+  moderate:{first:2,rest:1,hint:"Typical wedding or party — 2 drinks the first hour, then 1 per hour."},
+  heavy:{first:2.5,rest:1.5,hint:"Celebrating hard — 2–3 drinks the first hour, then 1½ per hour."}
+};
+var BAR_HINTS={
+  full:"Beer, wine, standard mixed drinks, plus any signature cocktails.",
+  limited:"Beer and wine, with cocktails limited to your signature drinks.",
+  beerwine:"No liquor — just beer and wine (plus a toast if you want one). Mocktail recipes still go to non-drinkers.",
+  mocktail:"Alcohol-free — only your mocktail recipes, plus water. Great for dry weddings, showers and school events."
+};
+var MIX_PRESETS={balanced:{beer:30,wine:20,cocktail:50},beer:{beer:45,wine:15,cocktail:40},wine:{beer:20,wine:40,cocktail:40},cocktail:{beer:20,wine:15,cocktail:65}};
+var WINE_STYLES={white:{red:30,white:70},even:{red:50,white:50},red:{red:70,white:30}};
+var TYPES={
+  spirit:{label:"Liquor",unit:"oz"}, liqueur:{label:"Liqueur",unit:"oz"}, wine:{label:"Wine / bubbly",unit:"oz"},
+  naspirit:{label:"Zero-proof spirit",unit:"oz"},
+  mixer:{label:"Soda / mixer",unit:"oz"}, mix:{label:"Cocktail mix (1 L)",unit:"oz"}, juice:{label:"Juice",unit:"oz"}, syrup:{label:"Syrup",unit:"oz"},
+  bitters:{label:"Bitters",unit:"dash"}, garnish:{label:"Garnish",unit:"each"}, other:{label:"Other",unit:"oz"}
+};
+var WEIGHTS=[{v:0.5,l:"Less popular"},{v:1,l:"Normal"},{v:1.5,l:"Crowd favorite"}];
+var STD_MIXERS=[
+  {name:"Club soda",type:"mixer",pct:20},{name:"Tonic water",type:"mixer",pct:15},{name:"Cola",type:"mixer",pct:20},
+  {name:"Lemon-lime soda",type:"mixer",pct:10},{name:"Ginger ale",type:"mixer",pct:10},
+  {name:"Cranberry juice",type:"juice",pct:15},{name:"Orange juice",type:"juice",pct:5},{name:"Pineapple juice",type:"juice",pct:5}
+];
+var PRESETS={
+  "Moscow Mule":[["Vodka",2,"spirit"],["Ginger beer",4,"mixer"],["Lime juice",0.5,"juice"],["Lime wedge",1,"garnish"]],
+  "Margarita":[["Tequila",2,"spirit"],["Triple sec",1,"liqueur"],["Lime juice",1,"juice"],["Simple syrup",0.5,"syrup"],["Lime wheel",1,"garnish"]],
+  "Agalima Margarita":[["Tequila",1.5,"spirit"],["Agalima margarita mix",3,"mix"],["Lime wheel",1,"garnish"]],
+  "Old Fashioned":[["Bourbon",2,"spirit"],["Simple syrup",0.25,"syrup"],["Angostura bitters",2,"bitters"],["Orange peel",1,"garnish"],["Cocktail cherry",1,"garnish"]],
+  "Mojito":[["Rum",2,"spirit"],["Lime juice",1,"juice"],["Simple syrup",0.75,"syrup"],["Club soda",2,"mixer"],["Mint sprig",2,"garnish"],["Lime wedge",1,"garnish"]],
+  "Paloma":[["Tequila",2,"spirit"],["Grapefruit juice",3,"juice"],["Lime juice",0.5,"juice"],["Club soda",1,"mixer"],["Lime wedge",1,"garnish"]],
+  "Aperol Spritz":[["Aperol",2,"liqueur"],["Prosecco",3,"wine"],["Club soda",1,"mixer"],["Orange slice",1,"garnish"]],
+  "Espresso Martini":[["Vodka",1.5,"spirit"],["Coffee liqueur",1,"liqueur"],["Cold brew / espresso",1,"other"],["Simple syrup",0.25,"syrup"],["Coffee beans",3,"garnish"]],
+  "Whiskey Sour":[["Bourbon",2,"spirit"],["Lemon juice",0.75,"juice"],["Simple syrup",0.75,"syrup"],["Cocktail cherry",1,"garnish"]],
+  "Spiked Lemonade":[["Vodka",1.5,"spirit"],["Lemonade",4,"juice"],["Lemon wheel",1,"garnish"]],
+  "Malibu Bay Breeze":[["Malibu coconut rum",2,"spirit"],["Pineapple juice",2,"juice"],["Cranberry juice",2,"juice"],["Pineapple wedge",1,"garnish"]]
+};
+var MOCK_PRESETS={
+  "Blueberry Lemonade":[["Lemonade",5,"juice"],["Blueberry syrup",1,"syrup"],["Club soda",1,"mixer"],["Blueberries",3,"garnish"],["Lemon wheel",1,"garnish"]],
+  "Strawberry Basil Mule":[["Strawberry basil syrup",1,"syrup"],["Lime juice",0.75,"juice"],["Ginger beer",4,"mixer"],["Strawberry",1,"garnish"],["Basil sprig",1,"garnish"]],
+  "Virgin Mojito":[["Lime juice",1,"juice"],["Simple syrup",0.75,"syrup"],["Club soda",4,"mixer"],["Mint sprig",2,"garnish"],["Lime wedge",1,"garnish"]],
+  "Cucumber Mint Cooler":[["Lime juice",0.75,"juice"],["Simple syrup",0.75,"syrup"],["Tonic water",4,"mixer"],["Cucumber slice",2,"garnish"],["Mint sprig",1,"garnish"]],
+  "Virgin Paloma":[["Grapefruit juice",3,"juice"],["Lime juice",0.5,"juice"],["Simple syrup",0.25,"syrup"],["Club soda",2,"mixer"],["Lime wedge",1,"garnish"]],
+  "Zero-Proof Mule":[["Zero-proof spirit",2,"naspirit"],["Ginger beer",4,"mixer"],["Lime juice",0.5,"juice"],["Lime wedge",1,"garnish"]]
+};
+var KINDS=[{v:"cocktail",l:"Cocktail"},{v:"mocktail",l:"Mocktail"}];
+var BOOZE={spirit:1,liqueur:1,wine:1};
+var ADV_DEFAULTS={pourSpirit:1.5,pourWine:5,pourToast:4,mixerOz:4,waterPer:8.5,override:"",mockPct:100,
+  spiritMix:[{name:"Vodka",pct:30,on:true},{name:"Tequila",pct:25,on:true},{name:"Bourbon",pct:20,on:true},{name:"Rum",pct:17,on:true},{name:"Gin",pct:8,on:true}]};
+var OLD_SPIRITS='[{"name":"Vodka","pct":30},{"name":"Tequila","pct":20},{"name":"Bourbon","pct":20},{"name":"Rum","pct":15},{"name":"Gin","pct":15}]';
+var DEFAULTS={
+  eventName:"",eventDate:"",guests:100,hours:4,nonDrinkPct:10,style:"moderate",barType:"full",
+  mix:{beer:30,wine:20,cocktail:50},wineStyle:"white",rose:true,sigShare:40,champagne:false,
+  weather:"indoor",chill:true,supplies:true,water:"jugs",buffer:10,sigs:[],v:3,seltzer:true,naBeer:true,freezer:false
+};
+for(var k in ADV_DEFAULTS) DEFAULTS[k]=clone(ADV_DEFAULTS[k]);
+
+/* ---------- storage (optional convenience) ---------- */
+var store={
+  get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+function sanitize(o){
+  var s=clone(DEFAULTS);
+  if(!o||typeof o!=="object")return s;
+  for(var k in s){ if(o[k]!==undefined && typeof o[k]===typeof s[k]) s[k]=clone(o[k]); }
+  if(!Array.isArray(s.sigs))s.sigs=[];
+  s.sigs=s.sigs.filter(function(g){return g&&Array.isArray(g.ings)}).map(function(g){
+    return {id:g.id||uid(),name:String(g.name||""),weight:num(g.weight,1),kind:g.kind==="mocktail"?"mocktail":"cocktail",
+      ings:g.ings.map(function(i){return {name:String(i.name||""),amt:num(i.amt,0),type:TYPES[i.type]?i.type:"other"}})};
+  });
+  if(!Array.isArray(s.spiritMix)||!s.spiritMix.length)s.spiritMix=clone(ADV_DEFAULTS.spiritMix);
+  var ov=num(o.v,1); // upgrade old defaults
+  if(ov<2){ if(s.mockPct===75)s.mockPct=100; }
+  if(ov<3){ if(JSON.stringify(s.spiritMix.map(function(x){return {name:x.name,pct:x.pct}}))===OLD_SPIRITS)s.spiritMix=clone(ADV_DEFAULTS.spiritMix); if(s.sigShare===60)s.sigShare=40; }
+  s.spiritMix.forEach(function(x){x.on=x.on!==false});
+  s.v=3;
+  return s;
+}
+function uid(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var S=sanitize(store.get("pourplan.current"));
+
+/* ---------- share sliders that always total 100 ---------- */
+function getPath(p){var a=p.split(".");return a.length>1?S[a[0]][a[1]]:S[a[0]]}
+function setShare(group,key,v){
+  var obj=S[group], keys=Object.keys(obj);
+  if(group==="mix"&&S.barType==="beerwine") keys=["beer","wine"];
+  v=clamp(Math.round(v),0,100);
+  var others=keys.filter(function(x){return x!==key});
+  var rem=100-v, sumO=others.reduce(function(a,x){return a+obj[x]},0);
+  var vals=others.map(function(x){return sumO>0?obj[x]/sumO*rem:rem/others.length});
+  var rounded=vals.map(Math.round), diff=rem-rounded.reduce(function(a,b){return a+b},0);
+  if(rounded.length){ // put rounding remainder on the largest
+    var mi=0; rounded.forEach(function(r,i){if(r>rounded[mi])mi=i}); rounded[mi]+=diff;
+  }
+  others.forEach(function(x,i){obj[x]=Math.max(0,rounded[i])});
+  obj[key]=v;
+}
+
+/* ---------- calculation (pure) ---------- */
+function compute(S){
+  var R={warnings:[],items:{},sigOut:[]};
+  var G=clamp(Math.round(num(S.guests,0)),0,5000);
+  var H=clamp(num(S.hours,0),0,12);
+  var nd=clamp(num(S.nonDrinkPct,0),0,100);
+  var drinkers=G*(1-nd/100);
+  var st=STYLES[S.style]||STYLES.moderate;
+  var per = num(S.override,0)>0 ? num(S.override,0) : (H<=1 ? st.first*H : st.first+(H-1)*st.rest);
+  var total=drinkers*per;
+  var b=1+clamp(num(S.buffer,0),0,100)/100;
+  var nm=function(s){return "“"+(s.name||"Untitled drink")+"”"};
+  var all=S.sigs.filter(function(s){return s.ings.some(function(i){return i.amt>0})});
+  S.sigs.forEach(function(s){ if(!s.ings.some(function(i){return i.amt>0})) R.warnings.push(nm(s)+" has no ingredient amounts yet, so it isn't counted."); });
+  var sigs=all.filter(function(s){return s.kind!=="mocktail"});
+  var mocks=all.filter(function(s){return s.kind==="mocktail"});
+  mocks.forEach(function(s){ if(s.ings.some(function(i){return i.amt>0&&BOOZE[i.type]})) R.warnings.push(nm(s)+" is marked Mocktail but has liquor, liqueur or wine in it. Switch it to Cocktail or change those ingredients to zero-proof."); });
+
+  var bt=S.barType;
+  var mf=clamp(num(S.mockPct,100),0,200)/100, mockPer=per*mf;
+  var mockD=0, beerD=0, wineD=0, cockD=0, sigD=0, stdD=0, nonDrinkers=Math.max(0,G-drinkers);
+  if(bt==="mocktail"){
+    if(!mocks.length) R.warnings.push(sigs.length?"Your recipes are all marked Cocktail. Switch them to Mocktail in step 4 to fill the bar.":"Add a mocktail recipe in step 4 to build your list.");
+    else if(sigs.length) R.warnings.push("Recipes marked Cocktail aren't poured at a mocktail bar.");
+    mockD = mocks.length ? drinkers*mockPer : 0;
+  } else {
+    if(bt==="limited"&&!sigs.length){R.warnings.push("Add a signature cocktail to pour cocktails. Until then, the cocktail share is split between beer and wine.");bt="beerwine";}
+    var m=S.mix, shares;
+    if(bt==="beerwine"){var bw=m.beer+m.wine; shares=bw>0?{beer:m.beer/bw,wine:m.wine/bw,cocktail:0}:{beer:.5,wine:.5,cocktail:0};}
+    else shares={beer:m.beer/100,wine:m.wine/100,cocktail:m.cocktail/100};
+    beerD=total*shares.beer; wineD=total*shares.wine; cockD=total*shares.cocktail;
+    if(bt==="full"){ sigD = sigs.length ? cockD*clamp(num(S.sigShare,0),0,100)/100 : 0; stdD=cockD-sigD; }
+    else if(bt==="limited"){ sigD=cockD; }
+    if(mocks.length) mockD = nonDrinkers*mockPer;
+  }
+
+  R.bt=bt;R.G=G;R.H=H;R.drinkers=drinkers;R.nonDrinkers=nonDrinkers;R.per=per;R.buffer=b;
+  R.mockPer=mockPer;R.base=bt==="mocktail"?(mocks.length?mockD:drinkers*mockPer):total+mockD;R.total=R.base*b;
+  R.beerD=beerD*b;R.wineD=wineD*b;R.sigD=sigD*b;R.stdD=stdD*b;R.mockD=mockD*b;
+
+  function add(name,type,qty,src){
+    if(!(qty>0))return; var key=type+"|"+name.trim().toLowerCase();
+    if(!R.items[key])R.items[key]={name:name.trim()||"Unnamed",type:type,qty:0,src:{}};
+    R.items[key].qty+=qty; if(src)R.items[key].src[src]=(R.items[key].src[src]||0)+qty;
+  }
+
+  // standard mixed drinks
+  var std=stdD*b, pour=clamp(num(S.pourSpirit,1.5),0.25,6), mixOz=clamp(num(S.mixerOz,4),0,16);
+  if(std>0){
+    var spOn=S.spiritMix.filter(function(x){return x.on!==false&&num(x.pct,0)>0});
+    if(!spOn.length){R.warnings.push("Pick at least one liquor under “Liquors you're offering” in step 3.");}
+    var spSum=spOn.reduce(function(a,x){return a+num(x.pct,0)},0)||1;
+    spOn.forEach(function(x){add(x.name,"spirit",std*pour*num(x.pct,0)/spSum,"Mixed drinks")});
+    var mxSum=STD_MIXERS.reduce(function(a,x){return a+x.pct},0);
+    STD_MIXERS.forEach(function(x){add(x.name,x.type,std*mixOz*x.pct/mxSum,"Mixed drinks")});
+    add("Lime wedge","garnish",std*0.5,"Mixed drinks");
+    add("Lemon wedge","garnish",std*0.15,"Mixed drinks");
+  }
+  // signatures + mocktails
+  function pourRecipes(list,drinks){
+    if(!(drinks>0)||!list.length)return;
+    var wSum=list.reduce(function(a,s){return a+(num(s.weight,1)||1)},0)||1;
+    list.forEach(function(s){
+      var n=drinks*b*(num(s.weight,1)||1)/wSum, label=s.name||(s.kind==="mocktail"?"Mocktail":"Signature");
+      R.sigOut.push({name:label,drinks:n,ings:s.ings,kind:s.kind});
+      s.ings.forEach(function(i){ if(i.amt>0){ add(i.name||"Unnamed",i.type,i.amt*n,label); var it=R.items[i.type+"|"+(i.name||"Unnamed").trim().toLowerCase()]; if(it)it.per=it.per&&it.per!==i.amt?null:i.amt; } });
+    });
+  }
+  pourRecipes(sigs,sigD); pourRecipes(mocks,mockD);
+
+  // beer
+  var beers=beerD*b, selt=S.seltzer?beers*0.3:0, brOnly=beers-selt;
+  R.beer={count:brOnly,cases:Math.ceil(brOnly/24)};
+  R.seltzer=selt>0?{count:selt,packs:Math.ceil(selt/12)}:null;
+  R.naBeer=(S.naBeer&&bt!=="mocktail"&&beers>0)?{packs:Math.max(1,Math.ceil(beers*0.1/12))}:null;
+  R.beerCaseEq=Math.ceil((brOnly+selt)/24);
+  // wine
+  var ws=WINE_STYLES[S.wineStyle]||WINE_STYLES.even, wm={red:ws.red*(S.rose?0.85:1),white:ws.white*(S.rose?0.85:1),rose:S.rose?15:0};
+  var wp=clamp(num(S.pourWine,5),1,12), wsum=(wm.red+wm.white+wm.rose)||1;
+  var wineOz=wineD*b*wp;
+  R.wine={glasses:wineD*b,red:Math.ceil(wineOz*wm.red/wsum/OZ750),white:Math.ceil(wineOz*wm.white/wsum/OZ750),rose:Math.ceil(wineOz*wm.rose/wsum/OZ750)};
+  if(wineOz<=0){R.wine.red=R.wine.white=R.wine.rose=0}
+  R.wine.total=R.wine.red+R.wine.white+R.wine.rose;
+  R.toast=null;
+  R.naToast=null;
+  if(S.champagne){
+    var tp=clamp(num(S.pourToast,4),1,8), mk=function(p,na){return {pours:p,bottles:Math.ceil(p*tp/OZ750),per:Math.floor(OZ750/tp),na:na}};
+    if(bt==="mocktail"){ if(G>0)R.toast=mk(G*b,true); }
+    else { if(drinkers>0)R.toast=mk(drinkers*b,false); if(nonDrinkers>0)R.naToast=mk(nonDrinkers*b,true); }
+  }
+
+  // build groups
+  var liquor=[],wineExtra=[],mixers=[],garnishFruit={},zero=[];
+  var liquorBottles=0;
+  Object.keys(R.items).forEach(function(k){
+    var it=R.items[k], q=it.qty, srcs=Object.keys(it.src).join(", ");
+    if(it.type==="spirit"||it.type==="liqueur"){
+      var b750=Math.ceil(q/OZ750), alt="";
+      if(it.type==="spirit"&&q>OZ175*0.9){var h=Math.floor(q/OZ175),rem=q-h*OZ175,r=rem>0.5?Math.ceil(rem/OZ750):0; if(h>0)alt="or "+h+" × 1.75 L"+(r?" + "+r+" × 750 mL":"");}
+      liquorBottles+=b750;
+      liquor.push({name:it.name,buy:b750+" × 750 mL",d:[alt,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
+    } else if(it.type==="wine"){
+      wineExtra.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz · "+srcs});
+    } else if(it.type==="naspirit"){
+      zero.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz · bottle sizes vary (700–750 mL) · "+srcs});
+    } else if(it.type==="mixer"){
+      var cans=Math.ceil(q/12);
+      mixers.push({name:it.name,buy:cans+" × 12 oz can"+(cans===1?"":"s"),d:(cans>=24?"≈ "+Math.ceil(cans/24)+" × 24-packs · ":"")+"or "+Math.ceil(q/OZ1L)+" × 1 L bottles · ≈ "+fmt(q)+" oz · "+srcs});
+    } else if(it.type==="mix"){
+      mixers.push({name:it.name,buy:Math.ceil(q/OZ1L)+" × 1 L bottle",d:"≈ "+fmt(q)+" oz · "+(it.per?"about "+Math.floor(OZ1L/it.per)+" drinks per bottle · ":"")+srcs});
+    } else if(it.type==="juice"){
+      var n=it.name.toLowerCase(), fresh="";
+      if(/lime/.test(n))fresh="or ~"+Math.ceil(q/1)+" fresh limes";
+      else if(/lemon/.test(n)&&!/lemonade/.test(n))fresh="or ~"+Math.ceil(q/1.5)+" fresh lemons";
+      else if(/grapefruit/.test(n))fresh="or ~"+Math.ceil(q/5)+" fresh grapefruit";
+      mixers.push({name:it.name,buy:Math.ceil(q/64)+" × ½ gal",d:[fresh,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
+    } else if(it.type==="syrup"){
+      var cups=q/8, home=/simple/.test(it.name.toLowerCase())?" · or make "+(Math.ceil(cups*2)/2)+" cups (1:1 sugar & water)":"";
+      mixers.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz"+home+" · "+srcs});
+    } else if(it.type==="bitters"){
+      mixers.push({name:it.name,buy:Math.ceil(q/150)+" × 5 oz bottle",d:"≈ "+fmt(q)+" dashes · "+srcs});
+    } else if(it.type==="other"){
+      mixers.push({name:it.name,buy:Math.ceil(q/32)+" × quart",d:"≈ "+fmt(q)+" oz · "+srcs});
+    } else if(it.type==="garnish"){
+      var g=garnishUnit(it.name);
+      var gk=g.unit;
+      if(!garnishFruit[gk])garnishFruit[gk]={unit:g.unit,label:g.label,amount:0,parts:[]};
+      garnishFruit[gk].amount+=q/g.per; garnishFruit[gk].parts.push(it.name.toLowerCase()+" × "+fmt(q));
+    }
+  });
+  var garn=Object.keys(garnishFruit).map(function(k){var g=garnishFruit[k],c=Math.ceil(g.amount);return {name:g.label,buy:fmt(c)+" "+unitFor(c,g.unit),d:g.parts.join(", ")}});
+  var byName=function(a,b){return a.name.localeCompare(b.name)};
+  liquor.sort(byName);mixers.sort(byName);garn.sort(byName);zero.sort(byName);
+  R.liquor=liquor;R.wineExtra=wineExtra;R.mixers=mixers;R.garnish=garn;R.zero=zero;R.liquorBottles=liquorBottles;
+
+  // ice
+  var mixed=(sigD+stdD+mockD)*b;
+  var drinkIce=mixed*0.3;
+  var chillIce=0;
+  if(S.chill){ chillIce = (R.beer.cases+(R.seltzer?R.seltzer.packs/2:0)+(R.naBeer?R.naBeer.packs/2:0))*5 + (R.wine.white+R.wine.rose+(R.toast?R.toast.bottles:0)+(R.naToast?R.naToast.bottles:0))*1 + wineExtra.length*1.5; }
+  var mult={indoor:1,outdoor:1.15,hot:1.35}[S.weather]||1;
+  // water — everyone drinks water, drinkers or not
+  R.water=null; var waterIce=0;
+  if(S.water!=="none"&&G>0){
+    var wMult={indoor:1,outdoor:1.1,hot:1.35}[S.weather]||1;
+    var wOz=G*clamp(num(S.waterPer,8.5),0,64)*Math.sqrt(Math.max(H,1)/5)*wMult; // ~8 gal per 120 guests for a 5-hr event
+    if(wOz>0){
+      if(S.water==="jugs"){var gal=Math.ceil(wOz/128); waterIce=gal*2;
+        R.water=[{name:"Water (gallon jugs)",buy:gal+" × 1 gal",d:"≈ "+fmt(wOz)+" oz for a self-serve dispenser with ice"},
+                 {name:"Water cups",buy:fmt(Math.ceil(G)),d:"About 1 per guest"}];}
+      else {var btl=Math.ceil(wOz/16.9);
+        R.water=[{name:"Bottled water (16.9 oz)",buy:fmt(btl)+" bottles",d:"≈ "+Math.ceil(btl/24)+" cases of 24 · ≈ "+fmt(wOz)+" oz"}];}
+    }
+  }
+  var meltPct=S.freezer?0:({indoor:0.10,outdoor:0.15,hot:0.25}[S.weather]||0.1);
+  var cool=chillIce*mult, bucket=drinkIce*mult+waterIce, minLb=G>0?G*1*mult:0;
+  if(cool+bucket<minLb) bucket=minLb-cool;          // never less than 1 lb per guest
+  var coolM=cool*(1+meltPct), bucketM=bucket*(1+meltPct);
+  var b20=Math.ceil(coolM/20), b10=Math.ceil(bucketM/10), b5=Math.ceil(bucketM/5);
+  R.ice={cool:coolM,bucket:bucketM,b20:b20,b10:b10,b5:b5,lb:b20*20+b10*10,
+    drink:drinkIce*mult,chill:cool,water:waterIce,melt:(cool+bucket)*meltPct,meltPct:meltPct};
+
+  // supplies
+  if(S.supplies){
+    R.supplies=[
+      mixed>0?{name:(bt==="mocktail"?"Mocktail cups":"Cocktail / rocks cups"),buy:fmt(Math.ceil(mixed*1.15)),d:"1 per drink + 15% for refreshes & spills"}:null,
+      (R.wine.glasses>0||R.toast||R.naToast)?{name:(bt==="mocktail"?"Flute cups":"Wine / flute cups"),buy:fmt(Math.ceil((R.wine.glasses+(R.toast?R.toast.pours:0)+(R.naToast?R.naToast.pours:0))*1.15)),d:(bt==="mocktail"?"Toast pours":"Wine pours"+((R.toast||R.naToast)?" + toast":""))}:null,
+      R.total>0?{name:"Cocktail napkins",buy:fmt(Math.ceil(R.total*0.5)),d:"About 1 for every 2 drinks"}:null,
+      mixed>0?{name:"Straws / stirrers",buy:fmt(Math.ceil(mixed*0.5)),d:"About 1 for every 2 cocktails — many guests skip them"}:null
+    ].filter(Boolean);
+  } else R.supplies=null;
+
+  if(G>0&&drinkers<=0)R.warnings.push(bt==="mocktail"?"Everyone is marked as skipping the bar — only water is calculated.":"Everyone is marked as not drinking — only water"+(mocks.length?", mocktails":"")+" and supplies are calculated.");
+  return R;
+}
+function unitFor(n,unit){
+  if(n!==1)return unit;
+  return unit.replace(/^([a-z]+)/i,function(w){return /ches$/.test(w)?w.slice(0,-2):(/s$/.test(w)&&w.length>2?w.slice(0,-1):w)});
+}
+function garnishUnit(name){
+  var n=name.toLowerCase();
+  if(/lime/.test(n))return {per:8,unit:"limes",label:"Limes"};
+  if(/lemon/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"lemons",label:"Lemons"};
+  if(/grapefruit/.test(n))return {per:8,unit:"grapefruit",label:"Grapefruit"};
+  if(/orange/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"oranges",label:"Oranges"};
+  if(/mint/.test(n))return /leaf|leaves/.test(n)?{per:40,unit:"bunches",label:"Mint"}:{per:12,unit:"bunches",label:"Mint"};
+  if(/cherr/.test(n))return {per:35,unit:"jars (~35 ct)",label:"Cocktail cherries"};
+  if(/olive/.test(n))return {per:40,unit:"jars (~40 ct)",label:"Olives"};
+  if(/cucumber/.test(n))return {per:20,unit:"cucumbers",label:"Cucumbers"};
+  if(/rosemary|thyme|basil|sage/.test(n))return {per:12,unit:"bunches",label:(name.replace(/\b(sprigs?|leaf|leaves)\b/ig,"").trim()||"Herbs").replace(/^./,function(c){return c.toUpperCase()})};
+  if(/coffee bean/.test(n))return {per:150,unit:"bags (4 oz)",label:"Coffee beans"};
+  if(/strawberr/.test(n))return {per:15,unit:"lb",label:"Strawberries"};
+  if(/pineapple/.test(n))return {per:16,unit:"pineapples",label:"Pineapples"};
+  if(/blueberr/.test(n))return {per:80,unit:"pints",label:"Blueberries"};
+  if(/raspberr/.test(n))return {per:50,unit:"pints (6 oz)",label:"Raspberries"};
+  return {per:1,unit:"pcs",label:name.charAt(0).toUpperCase()+name.slice(1)};
+}
+
+/* ---------- rendering ---------- */
+function renderResults(){
+  var R=compute(S);
+  var title=S.eventName.trim()||"Your event";
+  var date="";
+  if(S.eventDate){var dt=new Date(S.eventDate+"T12:00:00");if(!isNaN(dt))date=dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+  var styleName={light:"Light",moderate:"Moderate",heavy:"Party"}[S.style];
+  var h='<div class="card"><div class="rhead"><div><h2>'+esc(title)+'</h2><div class="meta">'+[date,fmt(R.G)+" guests",R.H+" hrs",styleName+" drinkers"].filter(Boolean).join(" · ")+'</div></div>'+
+    '<button class="btn sm" id="copyBtn" type="button">Copy list</button></div>';
+  var mock=R.bt==="mocktail", bottles=R.wine.total+(R.toast&&!R.toast.na?R.toast.bottles:0)+R.wineExtra.reduce(function(a,x){return a+parseInt(x.buy)},0);
+  var tl=[tile(fmt(R.total),mock?"mocktails":"drinks")];
+  if(R.beerCaseEq)tl.push(tile(R.beerCaseEq,R.seltzer?"beer + seltzer cases":"beer cases"));
+  if(bottles)tl.push(tile(bottles,"wine bottles"));
+  if(R.liquorBottles)tl.push(tile(R.liquorBottles,"liquor (750s)"));
+  if(!mock&&R.mockD>0)tl.push(tile(fmt(R.mockD),"mocktails"));
+  tl.push(tile(fmt(R.ice.lb),"lb of ice"));
+  if(mock&&R.water&&/gal/.test(R.water[0].buy))tl.push(tile(parseInt(R.water[0].buy),"water gal"));
+  h+='<div class="tiles">'+tl.join("")+'</div>';
+  R.warnings.forEach(function(w){h+='<div class="warn">'+esc(w)+'</div>'});
+
+  var br=beerRows(R);
+  if(br.length)h+=group(R.seltzer?"Beer & seltzer":"Beer","var(--beer)",br);
+  var wl=[];
+  if(R.wine.red)wl.push({name:"Red wine",buy:R.wine.red+" × 750 mL",d:Math.round(OZ750/num(S.pourWine,5))+" glasses per bottle"});
+  if(R.wine.white)wl.push({name:"White wine",buy:R.wine.white+" × 750 mL",d:"Chill ahead"});
+  if(R.wine.rose)wl.push({name:"Rosé",buy:R.wine.rose+" × 750 mL",d:"Chill ahead"});
+  if(R.toast)wl.push(toastRow(R.toast));
+  if(R.naToast)wl.push(toastRow(R.naToast,true));
+  wl=wl.concat(R.wineExtra);
+  if(wl.length)h+=group(mock?"Toast":"Wine & bubbly","var(--wine)",wl);
+  if(R.liquor.length)h+=group("Liquor","var(--cock)",R.liquor);
+  if(R.zero.length)h+=group("Zero-proof spirits","#8a7a5a",R.zero);
+  if(R.mixers.length)h+=group("Mixers, juices & syrups","#4a6fa5",R.mixers);
+  if(R.garnish.length)h+=group("Garnishes","#6c8a2b",R.garnish);
+  h+=group("Ice","#7fb3c8",iceRows(R,S));
+  if(R.water)h+=group("Water","#5b9bb5",R.water);
+  if(R.supplies)h+=group("Supplies","#9a8f82",R.supplies);
+
+  if(R.sigOut.length){
+    var anyMock=R.sigOut.some(function(s){return s.kind==="mocktail"}), anyCock=R.sigOut.some(function(s){return s.kind!=="mocktail"});
+    h+='<div class="group"><h3><i style="background:var(--gold)"></i>'+(mock?"Mocktail servings":anyMock&&anyCock?"Signature drink &amp; mocktail servings":anyMock?"Mocktail servings":"Signature drink servings")+'</h3>';
+    R.sigOut.forEach(function(s){
+      var recipe=s.ings.filter(function(i){return i.amt>0}).map(function(i){return trim(i.amt)+" "+TYPES[i.type].unit+" "+(i.name||"?")}).join(", ");
+      h+='<div class="sigout"><div>'+esc(s.name)+(s.kind==="mocktail"&&!mock?'<span class="tag">Mocktail</span>':'')+'<small>'+esc(recipe)+'</small></div><b>~'+fmt(s.drinks)+' drinks</b></div>';
+    });
+    if(R.stdD>0)h+='<div class="sigout"><div>Standard mixed drinks<small>'+trim(num(S.pourSpirit,1.5))+' oz pour + '+trim(num(S.mixerOz,4))+' oz mixer</small></div><b>~'+fmt(R.stdD)+' drinks</b></div>';
+    h+='</div>';
+  }
+  var pr=trim(Math.round((mock?R.mockPer:R.per)*10)/10), bufTxt=', plus a '+Math.round((R.buffer-1)*100)+'% buffer.';
+  var foot = mock
+    ? fmt(R.drinkers)+' guests at the bar × ~'+pr+' mocktails each = '+fmt(R.base)+' mocktails'+bufTxt
+    : fmt(R.drinkers)+' drinking guests × ~'+pr+' drinks each'+(R.mockD>0?' + '+fmt(R.nonDrinkers)+' non-drinkers × ~'+trim(Math.round(R.mockPer*10)/10)+' mocktails each':'')+' = '+fmt(R.base)+' drinks'+bufTxt+' Pours: '+trim(num(S.pourSpirit,1.5))+' oz liquor, '+trim(num(S.pourWine,5))+' oz wine, 12 oz beer.';
+  h+='<p class="foot">'+foot+' Everything is rounded up to whole containers. Estimates only — always confirm with your venue and local rules.</p>';
+  h+='<div id="fallbackBox"></div>';
+  h+='<div class="promo"><h3><span class="sp">✦</span> Starting your own mobile bar? <span class="sp">✦</span></h3><p>Real advice from real experience — pricing, setup &amp; bookings.</p><p>No gatekeeping, no fluff 🥂</p><a class="cta" href="https://stan.store/themobilebarjourney" target="_blank" rel="noopener">Visit The Mobile Bar Journey →</a><span class="ig">@themobilebarjourney on Instagram</span></div></div>';
+  $("#results").innerHTML=h;
+  $("#copyBtn").addEventListener("click",function(){copyList(R,title,date)});
+  updateDynamicUI(R);
+}
+function iceRows(R,S){
+  var r=[], tip=S.freezer?"Freezer on site: extra unopened bags keep, so add more only for a hot day.":"No freezer: keep bags in closed coolers out of the sun and buy as close to the event as you can.";
+  if(R.ice.b20)r.push({name:"Ice for coolers",buy:R.ice.b20+" × 20 lb bag"+(R.ice.b20===1?"":"s"),d:"Chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
+  if(R.ice.b10)r.push({name:"Ice for drinks",buy:R.ice.b10+" × 10 lb bag"+(R.ice.b10===1?"":"s"),d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
+  if(r.length){var last=r[r.length-1];last.d+=" · "+(R.ice.melt>0?"includes ≈ "+fmt(R.ice.melt)+" lb for melting · ":"")+tip;}
+  return r;
+}
+function beerRows(R){
+  var r=[];
+  if(R.beer.count>0)r.push({name:"Beer",buy:R.beer.cases+" × 24-pack",d:"≈ "+fmt(R.beer.count)+" cans or bottles · split across 2–3 styles"});
+  if(R.seltzer)r.push({name:"Hard seltzer",buy:R.seltzer.packs+" × 12-pack",d:"≈ "+fmt(R.seltzer.count)+" cans · variety packs work well"});
+  if(R.naBeer)r.push({name:"NA beer",buy:R.naBeer.packs+" × 12-pack",d:"For non-drinkers and drivers"});
+  return r;
+}
+function tile(v,l){return '<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>'}
+function toastRow(t,forNon){return {name:t.na?"Sparkling cider / NA bubbly"+(forNon?" (non-drinkers' toast)":" (toast)"):"Sparkling (toast)",buy:t.bottles+" × 750 mL",d:t.per+" toast pours per bottle"}}
+function trim(n){return String(Math.round(n*100)/100)}
+function group(title,color,rows){
+  return '<div class="group"><h3><i style="background:'+color+'"></i>'+esc(title)+'</h3><table class="list">'+rows.map(function(r){
+    return '<tr><td>'+esc(r.name)+'</td><td class="buy">'+esc(r.buy)+(r.d?'<span class="d">'+esc(r.d)+'</span>':'')+'</td></tr>'}).join("")+'</table></div>';
+}
+
+function copyList(R,title,date){
+  var L=[], line=function(r){L.push("☐ "+r.name+": "+r.buy)};
+  L.push(title.toUpperCase()+(date?" — "+date:""));
+  L.push(fmt(R.G)+" guests · "+R.H+" hrs · ~"+fmt(R.total)+" drinks");
+  var sec=function(name,rows){if(rows&&rows.length){L.push("");L.push(name.toUpperCase());rows.forEach(line)}};
+  sec(R.seltzer?"Beer & seltzer":"Beer",beerRows(R));
+  var wl=[];if(R.wine.red)wl.push({name:"Red wine",buy:R.wine.red+" bottles"});if(R.wine.white)wl.push({name:"White wine",buy:R.wine.white+" bottles"});if(R.wine.rose)wl.push({name:"Rosé",buy:R.wine.rose+" bottles"});
+  if(R.toast)wl.push(toastRow(R.toast));if(R.naToast)wl.push(toastRow(R.naToast,true));
+  sec(R.bt==="mocktail"?"Toast":"Wine & bubbly",wl.concat(R.wineExtra));
+  sec("Liquor",R.liquor);sec("Zero-proof spirits",R.zero);sec("Mixers, juices & syrups",R.mixers);sec("Garnishes",R.garnish);
+  sec("Ice",iceRows(R,S));
+  if(R.water)sec("Water",R.water);
+  if(R.supplies)sec("Supplies",R.supplies);
+  if(R.sigOut.length){L.push("");L.push(R.bt==="mocktail"?"MOCKTAILS":"SIGNATURE DRINKS & MOCKTAILS");R.sigOut.forEach(function(s){L.push("• "+s.name+(s.kind==="mocktail"&&R.bt!=="mocktail"?" (mocktail)":"")+": ~"+fmt(s.drinks)+" drinks")})}
+  L.push("");L.push("Made with The Mobile Bar Journey Event Planner");L.push("IG: @themobilebarjourney · stan.store/themobilebarjourney");
+  var text=L.join("\n");
+  var done=function(){toast("Shopping list copied")};
+  var fail=function(){$("#fallbackBox").innerHTML='<p class="hint">Couldn\'t reach the clipboard — select the text below and copy it.</p><textarea class="fallback" readonly>'+esc(text)+'</textarea>';var t=$("#fallbackBox textarea");t.focus();t.select()};
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fail)} else fail(); }catch(e){fail()}
+}
+var toastT;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},1800)}
+
+function updateDynamicUI(R){
+  $$("[data-out]").forEach(function(el){el.textContent=getPath(el.getAttribute("data-out"))+"%"});
+  $$("[data-share]").forEach(function(el){el.value=getPath(el.getAttribute("data-share"))});
+  var bw=S.barType==="beerwine", mk=S.barType==="mocktail";
+  $("#alcOpts").hidden=mk;
+  $("#spiritPickRow").hidden=S.barType!=="full";
+  $("#cocktailShare").hidden=bw;
+  if(bw){var t=S.mix.beer+S.mix.wine||1;$('[data-out="mix.beer"]').textContent=Math.round(S.mix.beer/t*100)+"%";$('[data-out="mix.wine"]').textContent=Math.round(S.mix.wine/t*100)+"%";}
+  var sh=bw?{beer:S.mix.beer,wine:S.mix.wine,cocktail:0}:S.mix, tot=(sh.beer+sh.wine+sh.cocktail)||1;
+  $("#mixBar").innerHTML='<i style="width:'+sh.beer/tot*100+'%;background:var(--beer)"></i><i style="width:'+sh.wine/tot*100+'%;background:var(--wine)"></i><i style="width:'+sh.cocktail/tot*100+'%;background:var(--cock)"></i>';
+  $("#sigShareRow").hidden=!(S.barType==="full"&&S.sigs.some(function(s){return s.kind!=="mocktail"}));
+  $("#sigHint").innerHTML=mk?"Enter each mocktail recipe for <b>one drink</b>, in ounces unless the unit says otherwise. Only recipes marked <b>Mocktail</b> are poured."
+    :bw?"Cocktails aren't poured on a beer &amp; wine bar, but recipes marked <b>Mocktail</b> are poured for your non-drinking guests."
+    :"Enter each recipe for <b>one drink</b>, in ounces unless the unit says otherwise. Mark alcohol-free recipes <b>Mocktail</b> and they're poured for your non-drinking guests.";
+  $("#ndLbl").textContent=mk?"Skipping the bar (%)":"Not drinking (%)";
+  $("#ndHint").textContent=mk?"Guests who won't order any drink at all.":"Not drinking = kids, designated drivers, non-drinkers.";
+  $("#champLbl").textContent=mk?"Sparkling toast":"Champagne toast";
+  $("#champSub").textContent=mk?"Sparkling cider or NA bubbly, one pour per guest":"One pour per drinking guest, on top of everything else. Non-drinkers get sparkling cider.";
+  $$(".seg").forEach(function(seg){var k=seg.getAttribute("data-seg");$$("button",seg).forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===S[k])})});
+  $("#styleHint").textContent=STYLES[S.style].hint;
+  $("#barHint").textContent=BAR_HINTS[S.barType];
+  $("#waterHint").textContent={jugs:"For a dispenser or container with ice. Includes ice for the station and water cups.",bottled:"Counted in 16.9 oz bottles.",none:"No water on the list."}[S.water]||"";
+  $("#drinkersNote").textContent=R?(mk?"That's "+fmt(R.drinkers)+" guests at ~"+trim(Math.round(R.mockPer*10)/10)+" mocktails each.":"That's "+fmt(R.drinkers)+" drinking guests at ~"+trim(Math.round(R.per*10)/10)+" drinks each."):"";
+}
+
+function syncInputs(){
+  $$("[data-bind]").forEach(function(el){var k=el.getAttribute("data-bind");
+    if(el.type==="checkbox")el.checked=!!S[k]; else el.value=S[k];});
+  renderSpiritMix();renderSigs();
+}
+function renderSpiritMix(){
+  $("#spiritMix").innerHTML=S.spiritMix.map(function(x,i){return '<label class="f'+(x.on===false?' dim':'')+'">'+esc(x.name)+'<input type="number" inputmode="numeric" min="0" max="100" data-sp="'+i+'" value="'+x.pct+'"></label>'}).join("");
+  $("#spiritPick").innerHTML=S.spiritMix.map(function(x,i){return '<button type="button" class="chip pick'+(x.on!==false?' on':'')+'" data-spon="'+i+'" aria-pressed="'+(x.on!==false)+'">'+(x.on!==false?'✓ ':'')+esc(x.name)+'</button>'}).join("");
+}
+function renderSigs(){
+  var box=$("#sigList");
+  if(!S.sigs.length){box.innerHTML='<p class="empty">No recipes yet. Pick a cocktail or mocktail below and edit it, or start from scratch.</p>';return;}
+  box.innerHTML=S.sigs.map(function(s,i){
+    return '<div class="sig'+(s.kind==="mocktail"?" mock":"")+'" data-i="'+i+'"><div class="sig-head">'+
+      '<input type="text" class="sig-name" data-f="name" value="'+esc(s.name)+'" placeholder="Drink name" aria-label="Drink name">'+
+      '<select data-f="kind" aria-label="Cocktail or mocktail">'+KINDS.map(function(k){return '<option value="'+k.v+'"'+(s.kind===k.v?" selected":"")+'>'+k.l+'</option>'}).join("")+'</select>'+
+      '<select data-f="weight" aria-label="Popularity">'+WEIGHTS.map(function(w){return '<option value="'+w.v+'"'+(num(s.weight,1)===w.v?" selected":"")+'>'+w.l+'</option>'}).join("")+'</select>'+
+      '<button type="button" class="icon" data-act="delsig" aria-label="Remove '+esc(s.name||"drink")+'">×</button></div>'+
+      '<div class="ings">'+s.ings.map(function(g,j){
+        return '<div class="ing" data-j="'+j+'">'+
+          '<input type="text" data-g="name" value="'+esc(g.name)+'" placeholder="Ingredient" aria-label="Ingredient">'+
+          '<input type="number" data-g="amt" inputmode="decimal" min="0" step="0.25" value="'+g.amt+'" aria-label="Amount">'+
+          '<span class="unit">'+TYPES[g.type].unit+'</span>'+
+          '<select data-g="type" aria-label="Type">'+Object.keys(TYPES).map(function(t){return '<option value="'+t+'"'+(g.type===t?" selected":"")+'>'+TYPES[t].label+'</option>'}).join("")+'</select>'+
+          '<button type="button" class="icon sm" data-act="deling" aria-label="Remove ingredient">×</button></div>'}).join("")+
+      '</div><button type="button" class="link" data-act="adding">+ Add ingredient</button></div>';
+  }).join("");
+}
+
+/* ---------- events ---------- */
+var saveT;
+function changed(){ renderResults(); clearTimeout(saveT); saveT=setTimeout(function(){store.set("pourplan.current",S)},250); }
+
+document.addEventListener("input",function(e){
+  var el=e.target, k;
+  if(el.id==="gateCode")return;
+  if((k=el.getAttribute("data-bind"))){
+    if(el.type==="checkbox")S[k]=el.checked;
+    else if(el.type==="number"||el.type==="range"){ S[k]= (el.value===""&&k==="override")?"":(el.value===""?S[k]:num(el.value,S[k])); }
+    else S[k]=el.value;
+    changed(); return;
+  }
+  if((k=el.getAttribute("data-share"))){var p=k.split(".");setShare(p[0],p[1],num(el.value,0));changed();return;}
+  if(el.hasAttribute("data-sp")){S.spiritMix[+el.getAttribute("data-sp")].pct=Math.max(0,num(el.value,0));changed();return;}
+  var sig=el.closest&&el.closest(".sig");
+  if(sig){
+    var s=S.sigs[+sig.getAttribute("data-i")]; if(!s)return;
+    if(el.hasAttribute("data-f")){var f=el.getAttribute("data-f");s[f]=f==="weight"?num(el.value,1):el.value;if(f==="kind")sig.classList.toggle("mock",el.value==="mocktail");}
+    else if(el.hasAttribute("data-g")){
+      var ing=s.ings[+el.closest(".ing").getAttribute("data-j")],g=el.getAttribute("data-g");
+      if(g==="amt")ing.amt=Math.max(0,num(el.value,0));
+      else if(g==="type"){ing.type=el.value;el.closest(".ing").querySelector(".unit").textContent=TYPES[ing.type].unit;}
+      else ing.name=el.value;
+    }
+    changed();
+  }
+});
+// selects fire "change" (and some browsers "input"); handle change for sig selects too
+document.addEventListener("change",function(e){
+  var el=e.target; if(el.tagName==="SELECT"&&el.closest(".sig")){el.dispatchEvent(new Event("input",{bubbles:true}));}
+  // tidy numeric inputs on blur/commit
+  var k=el.getAttribute&&el.getAttribute("data-bind");
+  if(k==="guests"){S.guests=clamp(Math.round(num(el.value,S.guests)),1,5000);el.value=S.guests;changed();}
+  if(k==="hours"){S.hours=clamp(num(el.value,S.hours),0.5,12);el.value=S.hours;changed();}
+  if(k==="nonDrinkPct"){S.nonDrinkPct=clamp(Math.round(num(el.value,S.nonDrinkPct)),0,90);el.value=S.nonDrinkPct;changed();}
+});
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("button"); if(!el)return;
+  var k;
+  if((k=el.getAttribute("data-step"))){
+    var d=num(el.getAttribute("data-d"),0), lim=k==="guests"?[1,5000]:[0.5,12];
+    S[k]=clamp(Math.round((num(S[k],0)+d)*2)/2,lim[0],lim[1]); if(k==="guests")S[k]=Math.round(S[k]);
+    $('[data-bind="'+k+'"]').value=S[k]; changed(); return;
+  }
+  var seg=el.closest(".seg");
+  if(seg){S[seg.getAttribute("data-seg")]=el.getAttribute("data-v");changed();return;}
+  if((k=el.getAttribute("data-preset"))){S.mix=clone(MIX_PRESETS[k]);changed();return;}
+  if(el.hasAttribute("data-spon")){var sp=S.spiritMix[+el.getAttribute("data-spon")];sp.on=sp.on===false;renderSpiritMix();changed();return;}
+  var act=el.getAttribute("data-act");
+  if(act){
+    var sigEl=el.closest(".sig"), i=+sigEl.getAttribute("data-i");
+    if(act==="delsig")S.sigs.splice(i,1);
+    if(act==="adding")S.sigs[i].ings.push({name:"",amt:1,type:"spirit"});
+    if(act==="deling")S.sigs[i].ings.splice(+el.closest(".ing").getAttribute("data-j"),1);
+    renderSigs(); changed();
+    if(act==="adding"){var rows=$$('.sig[data-i="'+i+'"] .ing');var last=rows[rows.length-1];if(last)last.querySelector("input").focus();}
+    return;
+  }
+});
+
+// preset picker
+var opts=function(o,pre){return Object.keys(o).map(function(n){return '<option value="'+pre+esc(n)+'">'+esc(n)+'</option>'}).join("")};
+$("#presetSel").innerHTML='<option value="">Blank recipe</option><option value="m:">Blank mocktail</option>'+
+  '<optgroup label="Cocktails">'+opts(PRESETS,"c:")+'</optgroup><optgroup label="Mocktails">'+opts(MOCK_PRESETS,"m:")+'</optgroup>';
+$("#addSigBtn").addEventListener("click",function(){
+  var v=$("#presetSel").value, isM=v.indexOf("m:")===0, p=v.replace(/^[cm]:/,"");
+  if(v===""&&S.barType==="mocktail")isM=true;
+  var src=p?(isM?MOCK_PRESETS[p]:PRESETS[p]):null;
+  var ings=src?src.map(function(r){return {name:r[0],amt:r[1],type:r[2]}}):
+    (isM?[{name:"",amt:3,type:"juice"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]:[{name:"",amt:2,type:"spirit"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]);
+  S.sigs.push({id:uid(),name:p||"",weight:1,kind:isM?"mocktail":"cocktail",ings:ings});
+  renderSigs(); changed();
+  var all=$$(".sig"); var last=all[all.length-1]; if(last&&!p)last.querySelector(".sig-name").focus();
+});
+$("#resetAdv").addEventListener("click",function(){for(var k in ADV_DEFAULTS)S[k]=clone(ADV_DEFAULTS[k]);syncInputs();changed();toast("Advanced settings reset")});
+
+// saved events
+function savedAll(){return store.get("pourplan.events")||{}}
+function refreshSaved(sel){
+  var all=savedAll(),names=Object.keys(all).sort();
+  $("#savedSel").innerHTML='<option value="">'+(names.length?"Open a saved event…":"No saved events yet")+'</option>'+names.map(function(n){return '<option'+(n===sel?" selected":"")+'>'+esc(n)+'</option>'}).join("");
+  $("#delBtn").hidden=!sel;
+}
+$("#saveBtn").addEventListener("click",function(){
+  var name=S.eventName.trim();
+  if(!name){toast("Type an event name in step 1 first");$('[data-bind="eventName"]').focus();return;}
+  var all=savedAll(); all[name]=clone(S);
+  if(store.set("pourplan.events",all)){refreshSaved(name);toast("Saved “"+name+"” — find it under Open a saved event");var sb=$("#saveBtn");sb.textContent="Saved ✓";setTimeout(function(){sb.textContent="Save event"},2000)} else toast("This browser won't save — use Copy list instead");
+});
+$("#savedSel").addEventListener("change",function(){
+  var n=this.value; $("#delBtn").hidden=!n; delArm=false; $("#delBtn").textContent="Delete saved event";
+  if(!n)return; var all=savedAll(); if(all[n]){S=sanitize(all[n]);syncInputs();changed();toast("Loaded “"+n+"”")}
+});
+$("#newBtn").addEventListener("click",function(){S=clone(DEFAULTS);syncInputs();changed();refreshSaved("");toast("Started a new event")});
+var delArm=false;
+$("#delBtn").addEventListener("click",function(){
+  var n=$("#savedSel").value; if(!n)return;
+  if(!delArm){delArm=true;this.textContent="Tap again to delete";var b=this;setTimeout(function(){delArm=false;b.textContent="Delete saved event"},3000);return;}
+  var all=savedAll(); delete all[n]; store.set("pourplan.events",all); delArm=false; this.textContent="Delete saved event"; refreshSaved(""); toast("Deleted “"+n+"”");
+});
+$("#jump").addEventListener("click",function(){$("#results").scrollIntoView({behavior:"smooth"})});
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en){$("#jump").style.display=en[0].isIntersecting?"none":""}).observe($("#results"));
+}
+
+// expose for testing
+window.__pourplan={compute:compute,get S(){return S}};
+
+syncInputs(); refreshSaved(""); renderResults();
+})();
+</script>
+</body>
+</html>
