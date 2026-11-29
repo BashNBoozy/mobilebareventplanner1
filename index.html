@@ -78,6 +78,14 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;margin:0}
 .sig{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
 .sig-head{display:grid;grid-template-columns:1fr 115px 130px 36px;gap:6px;align-items:center}
 .sig.mock{border-color:#bcd3c9;background:#f7fbf9}
+.sig-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sig-title{font-weight:700;font-size:16px}
+.sig-sum{color:var(--muted);font-size:13px;margin:4px 0 8px;line-height:1.4}
+.sig-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sig-row select{min-height:40px;padding:7px 8px;font-size:15px}
+.sig-btns{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.sig.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);background:#e3efe9;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .sig-name{font-weight:600}
 .ings{margin-top:8px;display:flex;flex-direction:column;gap:6px}
@@ -139,6 +147,19 @@ table.list .d{display:block;font-weight:400;color:var(--muted);font-size:12.5px;
 #jump{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:99px;padding:12px 20px}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 .toast.show{opacity:1}
+td.buy .bl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+td.buy .cost{font-weight:600;color:var(--gold-deep);white-space:nowrap}
+.group h3 .subtot{margin-left:auto;font-family:Inter,sans-serif;font-size:14px;font-weight:700;color:var(--gold-deep)}
+.costbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.costbar div{background:var(--accent-soft);border:1px solid #e3d4b5;border-radius:12px;padding:10px 12px}
+.costbar b{display:block;font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.05}
+.costbar span{font-size:12px;font-weight:600;color:var(--gold-deep)}
+.costnote{margin-bottom:6px}
+.link.inl{padding:0;font-size:13px;text-decoration:underline}
+.prgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.prgrid label.f small{font-weight:500;color:var(--muted)}
+.money{position:relative}.money:before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+.money input{padding-left:22px!important}
 textarea.fallback{width:100%;height:220px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px}
 @media print{.savebar,#jump,.inputs,.btn{display:none!important}.grid{display:block}.results{position:static;max-height:none}}
 
@@ -250,7 +271,6 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
       <button type="button" data-v="light">Light</button>
       <button type="button" data-v="moderate">Moderate</button>
       <button type="button" data-v="heavy">Heavy</button>
-      <button type="button" data-v="rager">Ragers</button>
     </div>
     <p class="hint" id="styleHint"></p>
   </div>
@@ -309,11 +329,13 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
   <div class="card" id="sigCard">
     <h2><span class="n">4</span>Signature drinks &amp; mocktails</h2>
     <p class="hint" id="sigHint" style="margin:-4px 0 10px">Enter each recipe for <b>one drink</b>. Amounts are in ounces unless the unit says otherwise.</p>
-    <div id="sigList"></div>
+    <div class="sub" style="margin-top:0">Add a drink</div>
     <div class="addsig">
-      <select id="presetSel" aria-label="Recipe to add"></select>
+      <select id="presetSel" aria-label="Drink to add"></select>
       <button class="btn" id="addSigBtn" type="button">Add</button>
     </div>
+    <div class="sub">Your drinks</div>
+    <div id="sigList"></div>
   </div>
 
   <div class="card">
@@ -359,6 +381,13 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     <button class="link" id="resetAdv" type="button">Reset advanced to defaults</button>
   </details>
 
+  <details class="card" id="pricesCard">
+    <summary>Prices</summary>
+    <p class="hint">Starting prices are typical for the Capital Region of NY (<span id="priceDate"></span>). Change any price to match your store — your prices are saved on this device and used for every event.</p>
+    <div id="priceInputs"></div>
+    <button class="link" id="resetPrices" type="button">Reset prices to typical</button>
+  </details>
+
 </section>
 
 <section class="results" id="results" aria-live="polite"></section>
@@ -383,8 +412,7 @@ var OZ750=25.36, OZ175=59.17, OZ1L=33.81;
 var STYLES={
   light:{first:1,rest:0.75,hint:"Sipping crowd — about 1 drink the first hour, then roughly 3 every 4 hours."},
   moderate:{first:2,rest:1,hint:"Typical wedding or party — 2 drinks the first hour, then 1 per hour."},
-  heavy:{first:2.5,rest:1.5,hint:"Heavy drinkers — 2–3 drinks the first hour, then 1½ per hour."},
-  rager:{first:3,rest:2,hint:"Ragers — 3 drinks the first hour, then 2 per hour. Stock up and keep the water flowing."}
+  heavy:{first:2.5,rest:1.5,hint:"Heavy drinkers — 2–3 drinks the first hour, then 1½ per hour."}
 };
 var BAR_HINTS={
   full:"Beer, wine, standard mixed drinks, plus any signature cocktails.",
@@ -439,6 +467,19 @@ var DEFAULTS={
 };
 for(var k in ADV_DEFAULTS) DEFAULTS[k]=clone(ADV_DEFAULTS[k]);
 
+/* ---------- prices (typical Capital Region NY, editable, saved per device) ---------- */
+var PRICE_DATE="Dec 2026";
+var PRICE_META=[
+ ["Drinks",[["liq750","Liquor, 750 mL","bottle",24],["liq175","Liquor, 1.75 L","bottle",40],["liqueur","Liqueur (triple sec etc.)","750 mL",15],["wine","Wine","bottle",13],["sparkling","Sparkling wine","bottle",13],["cider","Sparkling cider / NA bubbly","bottle",4],["naspirit","Zero-proof spirit","bottle",30],["beer24","Beer","24-pack",22],["seltzer12","Hard seltzer","12-pack",19],["na12","NA beer","12-pack",14]]],
+ ["Mixers",[["can","Soda / mixer","12 oz can",0.6],["mix1L","Cocktail mix","1 L bottle",10],["juice","Juice","½ gal",4],["syrup","Syrup","750 mL",8],["bitters","Bitters","bottle",9],["other","Other (cold brew etc.)","quart",6]]],
+ ["Garnishes",[["lime","Limes","each",0.35],["lemon","Lemons","each",0.65],["orange","Oranges","each",1],["grapefruit","Grapefruit","each",1.25],["herbs","Mint / herbs","bunch",2.5],["cherries","Cocktail cherries","jar",8],["olives","Olives","jar",5],["cucumber","Cucumbers","each",1],["berries","Berries","pint or lb",4],["pineapple","Pineapples","each",3],["coffee","Coffee beans","4 oz bag",7],["garnishOther","Other garnish","each",0.25]]],
+ ["Ice, water & supplies",[["ice16","Ice","16 lb bag",6],["ice7","Ice","7 lb bag",3],["waterGal","Water","gallon",1.5],["waterCase","Bottled water","24-pack",6],["cups50","Cocktail cups","50-pack",6],["wineCups50","Wine / flute cups","50-pack",8],["waterCups50","Water cups","50-pack",4],["napkins100","Napkins","100-pack",4],["straws100","Straws / stirrers","100-pack",3]]]
+];
+var PRICE_DEFAULTS={}; PRICE_META.forEach(function(g){g[1].forEach(function(m){PRICE_DEFAULTS[m[0]]=m[3]})});
+var PR=(function(){var p=clone(PRICE_DEFAULTS);try{var sv=JSON.parse(localStorage.getItem("pourplan.prices")||"null");if(sv)for(var k in sv)if(k in p&&isFinite(sv[k])&&sv[k]>=0)p[k]=+sv[k];}catch(e){}return p})();
+function savePrices(){try{localStorage.setItem("pourplan.prices",JSON.stringify(PR))}catch(e){}}
+function money(n){n=Math.round((n||0)*100)/100;return (n>=100||n===Math.round(n))?"$"+Math.round(n).toLocaleString():"$"+n.toFixed(2)}
+
 /* ---------- storage (optional convenience) ---------- */
 var store={
   get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
@@ -458,6 +499,7 @@ function sanitize(o){
   if(ov<2){ if(s.mockPct===75)s.mockPct=100; }
   if(ov<3){ if(JSON.stringify(s.spiritMix.map(function(x){return {name:x.name,pct:x.pct}}))===OLD_SPIRITS)s.spiritMix=clone(ADV_DEFAULTS.spiritMix); if(s.sigShare===60)s.sigShare=40; }
   s.spiritMix.forEach(function(x){x.on=x.on!==false});
+  if(!STYLES[s.style])s.style=s.style==="rager"?"heavy":"moderate";
   s.v=3;
   return s;
 }
@@ -578,40 +620,42 @@ function compute(S){
   Object.keys(R.items).forEach(function(k){
     var it=R.items[k], q=it.qty, srcs=Object.keys(it.src).join(", ");
     if(it.type==="spirit"||it.type==="liqueur"){
-      var b750=Math.ceil(q/OZ750), alt="";
-      if(it.type==="spirit"&&q>OZ175*0.9){var h=Math.floor(q/OZ175),rem=q-h*OZ175,r=rem>0.5?Math.ceil(rem/OZ750):0; if(h>0)alt="or "+h+" × 1.75 L"+(r?" + "+r+" × 750 mL":"");}
+      var b750=Math.ceil(q/OZ750), alt="", h=0, r=0;
+      if(it.type==="spirit"&&q>OZ175*0.9){h=Math.floor(q/OZ175);var rem=q-h*OZ175;r=rem>0.5?Math.ceil(rem/OZ750):0; if(h>0)alt="or "+h+" × 1.75 L"+(r?" + "+r+" × 750 mL":"");}
       liquorBottles+=b750;
-      liquor.push({name:it.name,buy:b750+" × 750 mL",d:[alt,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
+      var c750=b750*(it.type==="liqueur"?PR.liqueur:PR.liq750), cH=h>0?h*PR.liq175+r*PR.liq750:Infinity;
+      if(cH<c750) liquor.push({name:it.name,buy:h+" × 1.75 L"+(r?" + "+r+" × 750 mL":""),c:cH,d:"or "+b750+" × 750 mL · ≈ "+fmt(q)+" oz · "+srcs});
+      else liquor.push({name:it.name,buy:b750+" × 750 mL",c:c750,d:[alt,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
     } else if(it.type==="wine"){
-      wineExtra.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz · "+srcs});
+      wineExtra.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",c:Math.ceil(q/OZ750)*PR.sparkling,d:"≈ "+fmt(q)+" oz · "+srcs});
     } else if(it.type==="naspirit"){
-      zero.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz · bottle sizes vary (700–750 mL) · "+srcs});
+      zero.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",c:Math.ceil(q/OZ750)*PR.naspirit,d:"≈ "+fmt(q)+" oz · bottle sizes vary (700–750 mL) · "+srcs});
     } else if(it.type==="mixer"){
       var cans=Math.ceil(q/12);
-      mixers.push({name:it.name,buy:cans+" × 12 oz can"+(cans===1?"":"s"),d:(cans>=24?"≈ "+Math.ceil(cans/24)+" × 24-packs · ":"")+"or "+Math.ceil(q/OZ1L)+" × 1 L bottles · ≈ "+fmt(q)+" oz · "+srcs});
+      mixers.push({name:it.name,buy:cans+" × 12 oz can"+(cans===1?"":"s"),c:cans*PR.can,d:(cans>=24?"≈ "+Math.ceil(cans/24)+" × 24-packs · ":"")+"or "+Math.ceil(q/OZ1L)+" × 1 L bottles · ≈ "+fmt(q)+" oz · "+srcs});
     } else if(it.type==="mix"){
-      mixers.push({name:it.name,buy:Math.ceil(q/OZ1L)+" × 1 L bottle",d:"≈ "+fmt(q)+" oz · "+(it.per?"about "+Math.floor(OZ1L/it.per)+" drinks per bottle · ":"")+srcs});
+      mixers.push({name:it.name,buy:Math.ceil(q/OZ1L)+" × 1 L bottle",c:Math.ceil(q/OZ1L)*PR.mix1L,d:"≈ "+fmt(q)+" oz · "+(it.per?"about "+Math.floor(OZ1L/it.per)+" drinks per bottle · ":"")+srcs});
     } else if(it.type==="juice"){
       var n=it.name.toLowerCase(), fresh="";
       if(/lime/.test(n))fresh="or ~"+Math.ceil(q/1)+" fresh limes";
       else if(/lemon/.test(n)&&!/lemonade/.test(n))fresh="or ~"+Math.ceil(q/1.5)+" fresh lemons";
       else if(/grapefruit/.test(n))fresh="or ~"+Math.ceil(q/5)+" fresh grapefruit";
-      mixers.push({name:it.name,buy:Math.ceil(q/64)+" × ½ gal",d:[fresh,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
+      mixers.push({name:it.name,buy:Math.ceil(q/64)+" × ½ gal",c:Math.ceil(q/64)*PR.juice,d:[fresh,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
     } else if(it.type==="syrup"){
       var cups=q/8, home=/simple/.test(it.name.toLowerCase())?" · or make "+(Math.ceil(cups*2)/2)+" cups (1:1 sugar & water)":"";
-      mixers.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",d:"≈ "+fmt(q)+" oz"+home+" · "+srcs});
+      mixers.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",c:Math.ceil(q/OZ750)*PR.syrup,d:"≈ "+fmt(q)+" oz"+home+" · "+srcs});
     } else if(it.type==="bitters"){
-      mixers.push({name:it.name,buy:Math.ceil(q/150)+" × 5 oz bottle",d:"≈ "+fmt(q)+" dashes · "+srcs});
+      mixers.push({name:it.name,buy:Math.ceil(q/150)+" × 5 oz bottle",c:Math.ceil(q/150)*PR.bitters,d:"≈ "+fmt(q)+" dashes · "+srcs});
     } else if(it.type==="other"){
-      mixers.push({name:it.name,buy:Math.ceil(q/32)+" × quart",d:"≈ "+fmt(q)+" oz · "+srcs});
+      mixers.push({name:it.name,buy:Math.ceil(q/32)+" × quart",c:Math.ceil(q/32)*PR.other,d:"≈ "+fmt(q)+" oz · "+srcs});
     } else if(it.type==="garnish"){
       var g=garnishUnit(it.name);
       var gk=g.unit;
-      if(!garnishFruit[gk])garnishFruit[gk]={unit:g.unit,label:g.label,amount:0,parts:[]};
+      if(!garnishFruit[gk])garnishFruit[gk]={unit:g.unit,label:g.label,pk:g.pk||"garnishOther",amount:0,parts:[]};
       garnishFruit[gk].amount+=q/g.per; garnishFruit[gk].parts.push(it.name.toLowerCase()+" × "+fmt(q));
     }
   });
-  var garn=Object.keys(garnishFruit).map(function(k){var g=garnishFruit[k],c=Math.ceil(g.amount);return {name:g.label,buy:fmt(c)+" "+unitFor(c,g.unit),d:g.parts.join(", ")}});
+  var garn=Object.keys(garnishFruit).map(function(k){var g=garnishFruit[k],c=Math.ceil(g.amount);return {name:g.label,buy:fmt(c)+" "+unitFor(c,g.unit),c:c*PR[g.pk],d:g.parts.join(", ")}});
   var byName=function(a,b){return a.name.localeCompare(b.name)};
   liquor.sort(byName);mixers.sort(byName);garn.sort(byName);zero.sort(byName);
   R.liquor=liquor;R.wineExtra=wineExtra;R.mixers=mixers;R.garnish=garn;R.zero=zero;R.liquorBottles=liquorBottles;
@@ -629,10 +673,10 @@ function compute(S){
     var wOz=G*clamp(num(S.waterPer,8.5),0,64)*Math.sqrt(Math.max(H,1)/5)*wMult; // ~8 gal per 120 guests for a 5-hr event
     if(wOz>0){
       if(S.water==="jugs"){var gal=Math.ceil(wOz/128); waterIce=gal*2;
-        R.water=[{name:"Water (gallon jugs)",buy:gal+" × 1 gal",d:"≈ "+fmt(wOz)+" oz for a self-serve dispenser with ice"},
-                 {name:"Water cups",buy:fmt(Math.ceil(G)),d:"About 1 per guest"}];}
+        R.water=[{name:"Water (gallon jugs)",buy:gal+" × 1 gal",c:gal*PR.waterGal,d:"≈ "+fmt(wOz)+" oz for a self-serve dispenser with ice"},
+                 {name:"Water cups",buy:fmt(Math.ceil(G)),c:Math.ceil(G/50)*PR.waterCups50,d:"About 1 per guest"}];}
       else {var btl=Math.ceil(wOz/16.9);
-        R.water=[{name:"Bottled water (16.9 oz)",buy:fmt(btl)+" bottles",d:"≈ "+Math.ceil(btl/24)+" cases of 24 · ≈ "+fmt(wOz)+" oz"}];}
+        R.water=[{name:"Bottled water (16.9 oz)",buy:fmt(btl)+" bottles",c:Math.ceil(btl/24)*PR.waterCase,d:"≈ "+Math.ceil(btl/24)+" cases of 24 · ≈ "+fmt(wOz)+" oz"}];}
     }
   }
   var meltPct=S.freezer?0:({indoor:0.10,outdoor:0.15,hot:0.25}[S.weather]||0.1);
@@ -646,10 +690,10 @@ function compute(S){
   // supplies
   if(S.supplies){
     R.supplies=[
-      mixed>0?{name:(bt==="mocktail"?"Mocktail cups":"Cocktail / rocks cups"),buy:fmt(Math.ceil(mixed*1.15)),d:"1 per drink + 15% for refreshes & spills"}:null,
-      (R.wine.glasses>0||R.toast||R.naToast)?{name:(bt==="mocktail"?"Flute cups":"Wine / flute cups"),buy:fmt(Math.ceil((R.wine.glasses+(R.toast?R.toast.pours:0)+(R.naToast?R.naToast.pours:0))*1.15)),d:(bt==="mocktail"?"Toast pours":"Wine pours"+((R.toast||R.naToast)?" + toast":""))}:null,
-      R.total>0?{name:"Cocktail napkins",buy:fmt(Math.ceil(R.total*0.5)),d:"About 1 for every 2 drinks"}:null,
-      mixed>0?{name:"Straws / stirrers",buy:fmt(Math.ceil(mixed*0.5)),d:"About 1 for every 2 cocktails — many guests skip them"}:null
+      mixed>0?{name:(bt==="mocktail"?"Mocktail cups":"Cocktail / rocks cups"),buy:fmt(Math.ceil(mixed*1.15)),c:Math.ceil(mixed*1.15/50)*PR.cups50,d:"1 per drink + 15% for refreshes & spills"}:null,
+      (R.wine.glasses>0||R.toast||R.naToast)?{name:(bt==="mocktail"?"Flute cups":"Wine / flute cups"),buy:fmt(Math.ceil((R.wine.glasses+(R.toast?R.toast.pours:0)+(R.naToast?R.naToast.pours:0))*1.15)),c:Math.ceil((R.wine.glasses+(R.toast?R.toast.pours:0)+(R.naToast?R.naToast.pours:0))*1.15/50)*PR.wineCups50,d:(bt==="mocktail"?"Toast pours":"Wine pours"+((R.toast||R.naToast)?" + toast":""))}:null,
+      R.total>0?{name:"Cocktail napkins",buy:fmt(Math.ceil(R.total*0.5)),c:Math.ceil(R.total*0.5/100)*PR.napkins100,d:"About 1 for every 2 drinks"}:null,
+      mixed>0?{name:"Straws / stirrers",buy:fmt(Math.ceil(mixed*0.5)),c:Math.ceil(mixed*0.5/100)*PR.straws100,d:"About 1 for every 2 cocktails — many guests skip them"}:null
     ].filter(Boolean);
   } else R.supplies=null;
 
@@ -662,20 +706,20 @@ function unitFor(n,unit){
 }
 function garnishUnit(name){
   var n=name.toLowerCase();
-  if(/lime/.test(n))return {per:8,unit:"limes",label:"Limes"};
-  if(/lemon/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"lemons",label:"Lemons"};
-  if(/grapefruit/.test(n))return {per:8,unit:"grapefruit",label:"Grapefruit"};
-  if(/orange/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"oranges",label:"Oranges"};
-  if(/mint/.test(n))return /leaf|leaves/.test(n)?{per:40,unit:"bunches",label:"Mint"}:{per:12,unit:"bunches",label:"Mint"};
-  if(/cherr/.test(n))return {per:35,unit:"jars (~35 ct)",label:"Cocktail cherries"};
-  if(/olive/.test(n))return {per:40,unit:"jars (~40 ct)",label:"Olives"};
-  if(/cucumber/.test(n))return {per:20,unit:"cucumbers",label:"Cucumbers"};
-  if(/rosemary|thyme|basil|sage/.test(n))return {per:12,unit:"bunches",label:(name.replace(/\b(sprigs?|leaf|leaves)\b/ig,"").trim()||"Herbs").replace(/^./,function(c){return c.toUpperCase()})};
-  if(/coffee bean/.test(n))return {per:150,unit:"bags (4 oz)",label:"Coffee beans"};
-  if(/strawberr/.test(n))return {per:15,unit:"lb",label:"Strawberries"};
-  if(/pineapple/.test(n))return {per:16,unit:"pineapples",label:"Pineapples"};
-  if(/blueberr/.test(n))return {per:80,unit:"pints",label:"Blueberries"};
-  if(/raspberr/.test(n))return {per:50,unit:"pints (6 oz)",label:"Raspberries"};
+  if(/lime/.test(n))return {per:8,unit:"limes",label:"Limes",pk:"lime"};
+  if(/lemon/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"lemons",label:"Lemons",pk:"lemon"};
+  if(/grapefruit/.test(n))return {per:8,unit:"grapefruit",label:"Grapefruit",pk:"grapefruit"};
+  if(/orange/.test(n))return {per:/peel|twist/.test(n)?6:8,unit:"oranges",label:"Oranges",pk:"orange"};
+  if(/mint/.test(n))return /leaf|leaves/.test(n)?{per:40,unit:"bunches",label:"Mint",pk:"herbs"}:{per:12,unit:"bunches",label:"Mint",pk:"herbs"};
+  if(/cherr/.test(n))return {per:35,unit:"jars (~35 ct)",label:"Cocktail cherries",pk:"cherries"};
+  if(/olive/.test(n))return {per:40,unit:"jars (~40 ct)",label:"Olives",pk:"olives"};
+  if(/cucumber/.test(n))return {per:20,unit:"cucumbers",label:"Cucumbers",pk:"cucumber"};
+  if(/rosemary|thyme|basil|sage/.test(n))return {per:12,unit:"bunches",pk:"herbs",label:(name.replace(/\b(sprigs?|leaf|leaves)\b/ig,"").trim()||"Herbs").replace(/^./,function(c){return c.toUpperCase()})};
+  if(/coffee bean/.test(n))return {per:150,unit:"bags (4 oz)",label:"Coffee beans",pk:"coffee"};
+  if(/strawberr/.test(n))return {per:15,unit:"lb",label:"Strawberries",pk:"berries"};
+  if(/pineapple/.test(n))return {per:16,unit:"pineapples",label:"Pineapples",pk:"pineapple"};
+  if(/blueberr/.test(n))return {per:80,unit:"pints",label:"Blueberries",pk:"berries"};
+  if(/raspberr/.test(n))return {per:50,unit:"pints (6 oz)",label:"Raspberries",pk:"berries"};
   return {per:1,unit:"pcs",label:name.charAt(0).toUpperCase()+name.slice(1)};
 }
 
@@ -685,8 +729,8 @@ function renderResults(){
   var title=S.eventName.trim()||"Your event";
   var date="";
   if(S.eventDate){var dt=new Date(S.eventDate+"T12:00:00");if(!isNaN(dt))date=dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
-  var styleName={light:"Light",moderate:"Moderate",heavy:"Heavy",rager:"Rager"}[S.style];
-  var h='<div class="card"><div class="rhead"><div><h2>'+esc(title)+'</h2><div class="meta">'+[date,fmt(R.G)+" guests",R.H+" hrs",(S.style==="rager"?"Ragers":styleName+" drinkers")].filter(Boolean).join(" · ")+'</div></div>'+
+  var styleName={light:"Light",moderate:"Moderate",heavy:"Heavy"}[S.style];
+  var h='<div class="card"><div class="rhead"><div><h2>'+esc(title)+'</h2><div class="meta">'+[date,fmt(R.G)+" guests",R.H+" hrs",styleName+" drinkers"].filter(Boolean).join(" · ")+'</div></div>'+
     '<button class="btn sm" id="copyBtn" type="button">Copy list</button></div>';
   var mock=R.bt==="mocktail", bottles=R.wine.total+(R.toast&&!R.toast.na?R.toast.bottles:0)+R.wineExtra.reduce(function(a,x){return a+parseInt(x.buy)},0);
   var tl=[tile(fmt(R.total),mock?"mocktails":"drinks")];
@@ -699,23 +743,14 @@ function renderResults(){
   h+='<div class="tiles">'+tl.join("")+'</div>';
   R.warnings.forEach(function(w){h+='<div class="warn">'+esc(w)+'</div>'});
 
-  var br=beerRows(R);
-  if(br.length)h+=group(R.seltzer?"Beer & seltzer":"Beer","var(--beer)",br);
-  var wl=[];
-  if(R.wine.red)wl.push({name:"Red wine",buy:R.wine.red+" × 750 mL",d:Math.round(OZ750/num(S.pourWine,5))+" glasses per bottle"});
-  if(R.wine.white)wl.push({name:"White wine",buy:R.wine.white+" × 750 mL",d:"Chill ahead"});
-  if(R.wine.rose)wl.push({name:"Rosé",buy:R.wine.rose+" × 750 mL",d:"Chill ahead"});
-  if(R.toast)wl.push(toastRow(R.toast));
-  if(R.naToast)wl.push(toastRow(R.naToast,true));
-  wl=wl.concat(R.wineExtra);
-  if(wl.length)h+=group(mock?"Toast":"Wine & bubbly","var(--wine)",wl);
-  if(R.liquor.length)h+=group("Liquor","var(--cock)",R.liquor);
-  if(R.zero.length)h+=group("Zero-proof spirits","#8a7a5a",R.zero);
-  if(R.mixers.length)h+=group("Mixers, juices & syrups","#4a6fa5",R.mixers);
-  if(R.garnish.length)h+=group("Garnishes","#6c8a2b",R.garnish);
-  h+=group("Ice","#7fb3c8",iceRows(R,S));
-  if(R.water)h+=group("Water","#5b9bb5",R.water);
-  if(R.supplies)h+=group("Supplies","#9a8f82",R.supplies);
+  var G2=groupsFor(R,S), tot=0;
+  G2.forEach(function(g){g.rows.forEach(function(r){tot+=r.c||0})});
+  R.cost=tot;
+  if(tot>0){
+    h+='<div class="costbar"><div><b>'+money(tot)+'</b><span>estimated total</span></div>'+(R.G>0?'<div><b>'+money(tot/R.G)+'</b><span>per guest</span></div>':'')+'</div>'+
+       '<p class="hint costnote">Typical Capital Region NY prices, '+PRICE_DATE+'. Prices change by store and sale — <button type="button" class="link inl" id="editPrices">edit prices</button> to match yours.</p>';
+  }
+  G2.forEach(function(g){h+=group(g.title,g.color,g.rows)});
 
   if(R.sigOut.length){
     var anyMock=R.sigOut.some(function(s){return s.kind==="mocktail"}), anyCock=R.sigOut.some(function(s){return s.kind!=="mocktail"});
@@ -738,41 +773,57 @@ function renderResults(){
   $("#copyBtn").addEventListener("click",function(){copyList(R,title,date)});
   updateDynamicUI(R);
 }
+function wineRows(R,S){
+  var wl=[];
+  if(R.wine.red)wl.push({name:"Red wine",buy:R.wine.red+" × 750 mL",c:R.wine.red*PR.wine,d:Math.round(OZ750/num(S.pourWine,5))+" glasses per bottle"});
+  if(R.wine.white)wl.push({name:"White wine",buy:R.wine.white+" × 750 mL",c:R.wine.white*PR.wine,d:"Chill ahead"});
+  if(R.wine.rose)wl.push({name:"Rosé",buy:R.wine.rose+" × 750 mL",c:R.wine.rose*PR.wine,d:"Chill ahead"});
+  if(R.toast)wl.push(toastRow(R.toast));
+  if(R.naToast)wl.push(toastRow(R.naToast,true));
+  return wl.concat(R.wineExtra);
+}
+function groupsFor(R,S){
+  var mock=R.bt==="mocktail", out=[], add=function(t,c,rows){if(rows&&rows.length)out.push({title:t,color:c,rows:rows})};
+  add(R.seltzer?"Beer & seltzer":"Beer","var(--beer)",beerRows(R));
+  add(mock?"Toast":"Wine & bubbly","var(--wine)",wineRows(R,S));
+  add("Liquor","var(--cock)",R.liquor);
+  add("Zero-proof spirits","#8a7a5a",R.zero);
+  add("Mixers, juices & syrups","#4a6fa5",R.mixers);
+  add("Garnishes","#6c8a2b",R.garnish);
+  add("Ice","#7fb3c8",iceRows(R,S));
+  add("Water","#5b9bb5",R.water);
+  add("Supplies","#9a8f82",R.supplies);
+  return out;
+}
 function iceRows(R,S){
   var r=[], tip=S.freezer?"Freezer on site: extra unopened bags keep, so add more only for a hot day.":"No freezer: keep bags in closed coolers out of the sun and buy as close to the event as you can.";
-  if(R.ice.b16)r.push({name:"Ice for coolers",buy:R.ice.b16+" × 16 lb bag"+(R.ice.b16===1?"":"s"),d:"or "+R.ice.b20+" × 20 lb · chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
-  if(R.ice.b7)r.push({name:"Ice for drinks",buy:R.ice.b7+" × 7 lb bag"+(R.ice.b7===1?"":"s"),d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
+  if(R.ice.b16)r.push({name:"Ice for coolers",buy:R.ice.b16+" × 16 lb bag"+(R.ice.b16===1?"":"s"),c:R.ice.b16*PR.ice16,d:"or "+R.ice.b20+" × 20 lb · chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
+  if(R.ice.b7)r.push({name:"Ice for drinks",buy:R.ice.b7+" × 7 lb bag"+(R.ice.b7===1?"":"s"),c:R.ice.b7*PR.ice7,d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
   if(r.length){var last=r[r.length-1];last.d+=" · "+(R.ice.melt>0?"includes ≈ "+fmt(R.ice.melt)+" lb for melting · ":"")+tip;}
   return r;
 }
 function beerRows(R){
   var r=[];
-  if(R.beer.count>0)r.push({name:"Beer",buy:R.beer.cases+" × 24-pack",d:"≈ "+fmt(R.beer.count)+" cans or bottles · split across 2–3 styles"});
-  if(R.seltzer)r.push({name:"Hard seltzer",buy:R.seltzer.packs+" × 12-pack",d:"≈ "+fmt(R.seltzer.count)+" cans · variety packs work well"});
-  if(R.naBeer)r.push({name:"NA beer",buy:R.naBeer.packs+" × 12-pack",d:"For non-drinkers and drivers"});
+  if(R.beer.count>0)r.push({name:"Beer",buy:R.beer.cases+" × 24-pack",c:R.beer.cases*PR.beer24,d:"≈ "+fmt(R.beer.count)+" cans or bottles · split across 2–3 styles"});
+  if(R.seltzer)r.push({name:"Hard seltzer",buy:R.seltzer.packs+" × 12-pack",c:R.seltzer.packs*PR.seltzer12,d:"≈ "+fmt(R.seltzer.count)+" cans · variety packs work well"});
+  if(R.naBeer)r.push({name:"NA beer",buy:R.naBeer.packs+" × 12-pack",c:R.naBeer.packs*PR.na12,d:"For non-drinkers and drivers"});
   return r;
 }
 function tile(v,l){return '<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>'}
-function toastRow(t,forNon){return {name:t.na?"Sparkling cider / NA bubbly"+(forNon?" (non-drinkers' toast)":" (toast)"):"Sparkling (toast)",buy:t.bottles+" × 750 mL",d:t.per+" toast pours per bottle"}}
+function toastRow(t,forNon){return {name:t.na?"Sparkling cider / NA bubbly"+(forNon?" (non-drinkers' toast)":" (toast)"):"Sparkling (toast)",buy:t.bottles+" × 750 mL",c:t.bottles*(t.na?PR.cider:PR.sparkling),d:t.per+" toast pours per bottle"}}
 function trim(n){return String(Math.round(n*100)/100)}
 function group(title,color,rows){
-  return '<div class="group"><h3><i style="background:'+color+'"></i>'+esc(title)+'</h3><table class="list">'+rows.map(function(r){
-    return '<tr><td>'+esc(r.name)+'</td><td class="buy">'+esc(r.buy)+(r.d?'<span class="d">'+esc(r.d)+'</span>':'')+'</td></tr>'}).join("")+'</table></div>';
+  var sub=rows.reduce(function(a,r){return a+(r.c||0)},0);
+  return '<div class="group"><h3><i style="background:'+color+'"></i>'+esc(title)+(sub>0?'<span class="subtot">'+money(sub)+'</span>':'')+'</h3><table class="list">'+rows.map(function(r){
+    return '<tr><td>'+esc(r.name)+'</td><td class="buy"><div class="bl"><span>'+esc(r.buy)+'</span>'+(r.c>0?'<span class="cost">'+money(r.c)+'</span>':'')+'</div>'+(r.d?'<span class="d">'+esc(r.d)+'</span>':'')+'</td></tr>'}).join("")+'</table></div>';
 }
 
 function copyList(R,title,date){
-  var L=[], line=function(r){L.push("☐ "+r.name+": "+r.buy)};
+  var L=[], line=function(r){L.push("☐ "+r.name+": "+r.buy+(r.c>0?" (~"+money(r.c)+")":""))};
   L.push(title.toUpperCase()+(date?" — "+date:""));
   L.push(fmt(R.G)+" guests · "+R.H+" hrs · ~"+fmt(R.total)+" drinks");
-  var sec=function(name,rows){if(rows&&rows.length){L.push("");L.push(name.toUpperCase());rows.forEach(line)}};
-  sec(R.seltzer?"Beer & seltzer":"Beer",beerRows(R));
-  var wl=[];if(R.wine.red)wl.push({name:"Red wine",buy:R.wine.red+" bottles"});if(R.wine.white)wl.push({name:"White wine",buy:R.wine.white+" bottles"});if(R.wine.rose)wl.push({name:"Rosé",buy:R.wine.rose+" bottles"});
-  if(R.toast)wl.push(toastRow(R.toast));if(R.naToast)wl.push(toastRow(R.naToast,true));
-  sec(R.bt==="mocktail"?"Toast":"Wine & bubbly",wl.concat(R.wineExtra));
-  sec("Liquor",R.liquor);sec("Zero-proof spirits",R.zero);sec("Mixers, juices & syrups",R.mixers);sec("Garnishes",R.garnish);
-  sec("Ice",iceRows(R,S));
-  if(R.water)sec("Water",R.water);
-  if(R.supplies)sec("Supplies",R.supplies);
+  if(R.cost>0)L.push("Estimated cost: ~"+money(R.cost)+(R.G>0?" (~"+money(R.cost/R.G)+" per guest)":""));
+  groupsFor(R,S).forEach(function(g){L.push("");L.push(g.title.toUpperCase());g.rows.forEach(line)});
   if(R.sigOut.length){L.push("");L.push(R.bt==="mocktail"?"MOCKTAILS":"SIGNATURE DRINKS & MOCKTAILS");R.sigOut.forEach(function(s){L.push("• "+s.name+(s.kind==="mocktail"&&R.bt!=="mocktail"?" (mocktail)":"")+": ~"+fmt(s.drinks)+" drinks")})}
   L.push("");L.push("Made with The Mobile Bar Journey Event Planner");L.push("IG: @themobilebarjourney · stan.store/themobilebarjourney");
   var text=L.join("\n");
@@ -813,27 +864,51 @@ function syncInputs(){
     if(el.type==="checkbox")el.checked=!!S[k]; else el.value=S[k];});
   renderSpiritMix();renderSigs();
 }
+function renderPrices(){
+  $("#priceDate").textContent=PRICE_DATE;
+  $("#priceInputs").innerHTML=PRICE_META.map(function(g){
+    return '<div class="sub">'+esc(g[0])+'</div><div class="prgrid">'+g[1].map(function(m){
+      return '<label class="f">'+esc(m[1])+' <small>per '+esc(m[2])+'</small><span class="money"><input type="number" inputmode="decimal" min="0" step="0.01" data-price="'+m[0]+'" value="'+PR[m[0]]+'"></span></label>'}).join("")+'</div>';
+  }).join("");
+}
 function renderSpiritMix(){
   $("#spiritMix").innerHTML=S.spiritMix.map(function(x,i){return '<label class="f'+(x.on===false?' dim':'')+'">'+esc(x.name)+'<input type="number" inputmode="numeric" min="0" max="100" data-sp="'+i+'" value="'+x.pct+'"></label>'}).join("");
   $("#spiritPick").innerHTML=S.spiritMix.map(function(x,i){return '<button type="button" class="chip pick'+(x.on!==false?' on':'')+'" data-spon="'+i+'" aria-pressed="'+(x.on!==false)+'">'+(x.on!==false?'✓ ':'')+esc(x.name)+'</button>'}).join("");
 }
+var openSig={};
+function sigSummary(s){
+  var parts=s.ings.filter(function(i){return i.amt>0}).map(function(i){return trim(i.amt)+" "+(TYPES[i.type].unit==="each"?"":TYPES[i.type].unit+" ")+(i.name||"?")});
+  return parts.length?parts.join(" · "):"No ingredients yet — tap Edit recipe";
+}
 function renderSigs(){
   var box=$("#sigList");
-  if(!S.sigs.length){box.innerHTML='<p class="empty">No recipes yet. Pick a cocktail or mocktail below and edit it, or start from scratch.</p>';return;}
+  if(!S.sigs.length){box.innerHTML='<p class="empty">No drinks yet. Pick a cocktail or mocktail above and tap Add.</p>';return;}
   box.innerHTML=S.sigs.map(function(s,i){
-    return '<div class="sig'+(s.kind==="mocktail"?" mock":"")+'" data-i="'+i+'"><div class="sig-head">'+
-      '<input type="text" class="sig-name" data-f="name" value="'+esc(s.name)+'" placeholder="Drink name" aria-label="Drink name">'+
-      '<select data-f="kind" aria-label="Cocktail or mocktail">'+KINDS.map(function(k){return '<option value="'+k.v+'"'+(s.kind===k.v?" selected":"")+'>'+k.l+'</option>'}).join("")+'</select>'+
-      '<select data-f="weight" aria-label="Popularity">'+WEIGHTS.map(function(w){return '<option value="'+w.v+'"'+(num(s.weight,1)===w.v?" selected":"")+'>'+w.l+'</option>'}).join("")+'</select>'+
-      '<button type="button" class="icon" data-act="delsig" aria-label="Remove '+esc(s.name||"drink")+'">×</button></div>'+
-      '<div class="ings">'+s.ings.map(function(g,j){
-        return '<div class="ing" data-j="'+j+'">'+
-          '<input type="text" data-g="name" value="'+esc(g.name)+'" placeholder="Ingredient" aria-label="Ingredient">'+
-          '<input type="number" data-g="amt" inputmode="decimal" min="0" step="0.25" value="'+g.amt+'" aria-label="Amount">'+
-          '<span class="unit">'+TYPES[g.type].unit+'</span>'+
-          '<select data-g="type" aria-label="Type">'+Object.keys(TYPES).map(function(t){return '<option value="'+t+'"'+(g.type===t?" selected":"")+'>'+TYPES[t].label+'</option>'}).join("")+'</select>'+
-          '<button type="button" class="icon sm" data-act="deling" aria-label="Remove ingredient">×</button></div>'}).join("")+
-      '</div><button type="button" class="link" data-act="adding">+ Add ingredient</button></div>';
+    var open=!!openSig[s.id];
+    var kindSel='<select data-f="kind" aria-label="Cocktail or mocktail">'+KINDS.map(function(k){return '<option value="'+k.v+'"'+(s.kind===k.v?" selected":"")+'>'+k.l+'</option>'}).join("")+'</select>';
+    var wSel='<select data-f="weight" aria-label="Popularity">'+WEIGHTS.map(function(w){return '<option value="'+w.v+'"'+(num(s.weight,1)===w.v?" selected":"")+'>'+w.l+'</option>'}).join("")+'</select>';
+    var h='<div class="sig'+(s.kind==="mocktail"?" mock":"")+'" data-i="'+i+'">';
+    if(!open){
+      h+='<div class="sig-top"><span class="sig-title">'+esc(s.name||"Untitled drink")+'</span>'+
+         '<button type="button" class="icon" data-act="delsig" aria-label="Remove '+esc(s.name||"drink")+'">×</button></div>'+
+         '<div class="sig-sum">'+esc(sigSummary(s))+'</div>'+
+         '<div class="sig-row">'+kindSel+wSel+'</div>'+
+         '<div class="sig-btns"><button type="button" class="link" data-act="edit">✎ Edit recipe</button></div>';
+    } else {
+      h+='<div class="sig-head">'+
+        '<input type="text" class="sig-name" data-f="name" value="'+esc(s.name)+'" placeholder="Drink name" aria-label="Drink name">'+kindSel+wSel+
+        '<button type="button" class="icon" data-act="delsig" aria-label="Remove '+esc(s.name||"drink")+'">×</button></div>'+
+        '<div class="ings">'+s.ings.map(function(g,j){
+          return '<div class="ing" data-j="'+j+'">'+
+            '<input type="text" data-g="name" value="'+esc(g.name)+'" placeholder="Ingredient" aria-label="Ingredient">'+
+            '<input type="number" data-g="amt" inputmode="decimal" min="0" step="0.25" value="'+g.amt+'" aria-label="Amount">'+
+            '<span class="unit">'+TYPES[g.type].unit+'</span>'+
+            '<select data-g="type" aria-label="Type">'+Object.keys(TYPES).map(function(t){return '<option value="'+t+'"'+(g.type===t?" selected":"")+'>'+TYPES[t].label+'</option>'}).join("")+'</select>'+
+            '<button type="button" class="icon sm" data-act="deling" aria-label="Remove ingredient">×</button></div>'}).join("")+
+        '</div><div class="sig-btns"><button type="button" class="link" data-act="adding">+ Add ingredient</button>'+
+        '<button type="button" class="btn sm" data-act="done">Done</button></div>';
+    }
+    return h+'</div>';
   }).join("");
 }
 
@@ -843,6 +918,7 @@ function changed(){ renderResults(); clearTimeout(saveT); saveT=setTimeout(funct
 
 document.addEventListener("input",function(e){
   var el=e.target, k;
+  if((k=el.getAttribute&&el.getAttribute("data-price"))){ if(el.value!==""){PR[k]=Math.max(0,num(el.value,PR[k]));savePrices();renderResults();} return; }
   if(el.id==="gateCode")return;
   if((k=el.getAttribute("data-bind"))){
     if(el.type==="checkbox")S[k]=el.checked;
@@ -890,6 +966,8 @@ document.addEventListener("click",function(e){
   var act=el.getAttribute("data-act");
   if(act){
     var sigEl=el.closest(".sig"), i=+sigEl.getAttribute("data-i");
+    if(act==="edit"){openSig[S.sigs[i].id]=true;renderSigs();var f=$('.sig[data-i="'+i+'"] .sig-name');if(f)f.focus();return;}
+    if(act==="done"){delete openSig[S.sigs[i].id];renderSigs();return;}
     if(act==="delsig")S.sigs.splice(i,1);
     if(act==="adding")S.sigs[i].ings.push({name:"",amt:1,type:"spirit"});
     if(act==="deling")S.sigs[i].ings.splice(+el.closest(".ing").getAttribute("data-j"),1);
@@ -901,18 +979,26 @@ document.addEventListener("click",function(e){
 
 // preset picker
 var opts=function(o,pre){return Object.keys(o).map(function(n){return '<option value="'+pre+esc(n)+'">'+esc(n)+'</option>'}).join("")};
-$("#presetSel").innerHTML='<option value="">Blank recipe</option><option value="m:">Blank mocktail</option>'+
+$("#presetSel").innerHTML='<option value="pick">Choose a drink…</option><option value="">Start from scratch (cocktail)</option><option value="m:">Start from scratch (mocktail)</option>'+
   '<optgroup label="Cocktails">'+opts(PRESETS,"c:")+'</optgroup><optgroup label="Mocktails">'+opts(MOCK_PRESETS,"m:")+'</optgroup>';
 $("#addSigBtn").addEventListener("click",function(){
-  var v=$("#presetSel").value, isM=v.indexOf("m:")===0, p=v.replace(/^[cm]:/,"");
+  var v=$("#presetSel").value;
+  if(v==="pick"){toast("Choose a drink from the list first");$("#presetSel").focus();return;}
+  var isM=v.indexOf("m:")===0, p=v.replace(/^[cm]:/,"");
   if(v===""&&S.barType==="mocktail")isM=true;
   var src=p?(isM?MOCK_PRESETS[p]:PRESETS[p]):null;
   var ings=src?src.map(function(r){return {name:r[0],amt:r[1],type:r[2]}}):
     (isM?[{name:"",amt:3,type:"juice"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]:[{name:"",amt:2,type:"spirit"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]);
-  S.sigs.push({id:uid(),name:p||"",weight:1,kind:isM?"mocktail":"cocktail",ings:ings});
+  var nid=uid();
+  S.sigs.push({id:nid,name:p||"",weight:1,kind:isM?"mocktail":"cocktail",ings:ings});
+  if(!p)openSig[nid]=true;               // blank recipes open for editing; presets stay compact
   renderSigs(); changed();
-  var all=$$(".sig"); var last=all[all.length-1]; if(last&&!p)last.querySelector(".sig-name").focus();
+  var all=$$(".sig"); var last=all[all.length-1];
+  if(last){last.classList.add("flash"); if(!p){last.querySelector(".sig-name").focus();} else {toast("Added "+p+" — tap Edit recipe to change it");}}
+  $("#presetSel").value="pick";
 });
+$("#resetPrices").addEventListener("click",function(){PR=clone(PRICE_DEFAULTS);savePrices();renderPrices();renderResults();toast("Prices reset to typical")});
+document.addEventListener("click",function(e){ if(e.target&&e.target.id==="editPrices"){var c=$("#pricesCard");c.open=true;c.scrollIntoView({behavior:"smooth",block:"start"});} });
 $("#resetAdv").addEventListener("click",function(){for(var k in ADV_DEFAULTS)S[k]=clone(ADV_DEFAULTS[k]);syncInputs();changed();toast("Advanced settings reset")});
 
 // saved events
@@ -947,7 +1033,7 @@ if("IntersectionObserver" in window){
 // expose for testing
 window.__pourplan={compute:compute,get S(){return S}};
 
-syncInputs(); refreshSaved(""); renderResults();
+syncInputs(); renderPrices(); refreshSaved(""); renderResults();
 })();
 </script>
 </body>
