@@ -199,29 +199,43 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
 
 <script>
 /* ---------- access code gate ----------
-   Codes are stored as hashes, not plain text. To add or change a code, ask Claude for a new hash.
+   Codes are stored as hashes, not plain text.
+   BUYER codes rotate: when a new code is added, the previous one gets an "until" date (about 7 days later).
+     - Until that date the old code still unlocks new devices (covers the switch-over in Stan).
+     - After it, the old code can't unlock anything new, but devices that already unlocked keep access forever.
+   TESTER codes (tester:true): delete the line to shut testers off completely.
    Buyers can also unlock with a link: https://mobile-bar-event-planner.vercel.app/?code=YOURCODE */
 (function(){
-  var CODES=["kta8ej3z7z","29ud3gxqzua"]; // CHEERS2027 (buyers), TESTDRIVE (testers — remove to shut off)
+  var CODES=[
+    {h:"kta8ej3z7z", note:"CHEERS2027 - buyers, current, added 2026-11-29"},
+    {h:"29ud3gxqzua", note:"TESTDRIVE - testers", tester:true}
+  ];
   var KEY="mbj.access";
   function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
   function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-  function valid(code){return CODES.indexOf(hash(norm(code)))>-1}
-  function remember(code){try{localStorage.setItem(KEY,hash(norm(code)))}catch(e){}}
+  function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function find(h){for(var i=0;i<CODES.length;i++)if(CODES[i].h===h)return CODES[i];return null}
+  function canUnlock(h){var e=find(h);return !!e&&(!e.until||today()<=e.until)}
+  function stillOk(h){var e=find(h);return !!e&&(!e.tester||canUnlock(h))}   // buyers keep access on devices they already unlocked
+  function remember(h){try{localStorage.setItem(KEY,h)}catch(e){}}
   function unlock(){document.body.classList.remove("locked");window.scrollTo(0,0)}
   var saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
-  if(saved&&CODES.indexOf(saved)>-1) unlock();
+  if(saved&&stillOk(saved)) unlock();
   var m=location.search.match(/[?&]code=([^&#]*)/);
   if(m){
     var c=""; try{c=decodeURIComponent(m[1].replace(/\+/g," "))}catch(e){}
-    if(valid(c)){remember(c);unlock();}
+    var hc=hash(norm(c));
+    if(canUnlock(hc)){remember(hc);unlock();}
+    else if(find(hc)&&!document.body.classList.contains("locked")){} // already unlocked on this device
+    else if(find(hc)){document.getElementById("gateErr").textContent="That link uses an old code. Message @themobilebarjourney on Instagram and I'll send you the current one.";}
     try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   }
   document.getElementById("gateForm").addEventListener("submit",function(e){
     e.preventDefault();
-    var input=document.getElementById("gateCode"), err=document.getElementById("gateErr");
+    var input=document.getElementById("gateCode"), err=document.getElementById("gateErr"), h=hash(norm(input.value));
     if(!norm(input.value)){err.textContent="Type your access code first.";input.focus();return;}
-    if(valid(input.value)){remember(input.value);err.textContent="";unlock();}
+    if(canUnlock(h)){remember(h);err.textContent="";unlock();}
+    else if(find(h)){err.textContent="That code was replaced with a new one. Message @themobilebarjourney on Instagram and I'll send you the current code.";input.select();}
     else{err.textContent="That code didn't work. Check your purchase email and try again.";input.select();}
   });
 })();
