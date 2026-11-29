@@ -199,23 +199,77 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
 
 <script>
 /* ---------- access code gate ----------
-   Codes are stored as hashes, not plain text.
-   BUYER codes rotate: when a new code is added, the previous one gets an "until" date (about 7 days later).
-     - Until that date the old code still unlocks new devices (covers the switch-over in Stan).
-     - After it, the old code can't unlock anything new, but devices that already unlocked keep access forever.
-   TESTER codes (tester:true): delete the line to shut testers off completely.
-   Buyers can also unlock with a link: https://mobile-bar-event-planner.vercel.app/?code=YOURCODE */
+   Codes are stored scrambled (hashed), never as plain text.
+   Weekly buyer codes: each one can unlock NEW devices only between its "from" and "until" dates
+   (a new code starts every Sunday; the old one keeps working ~2 extra days for the switch-over).
+   Devices that already unlocked with any buyer code keep access forever.
+   Tester entries (tester:true): delete the line to shut testers off completely.
+   Buyers unlock with a link: https://mobile-bar-event-planner.vercel.app/?code=YOURCODE */
 (function(){
   var CODES=[
-    {h:"kta8ej3z7z", note:"CHEERS2027 - buyers, current, added 2026-11-29"},
-    {h:"29ud3gxqzua", note:"TESTDRIVE - testers", tester:true}
+    {h:"kta8ej3z7z", note:"launch code", until:"2026-12-09"},
+    {h:"29ud3gxqzua", note:"testers", tester:true},
+    {h:"1zna5x7402v", from:"2026-12-06", until:"2026-12-15"},
+    {h:"kov2duj6ii", from:"2026-12-13", until:"2026-12-22"},
+    {h:"1z09rxf48ke", from:"2026-12-20", until:"2026-12-29"},
+    {h:"sb1v2h28nf", from:"2026-12-27", until:"2027-01-05"},
+    {h:"dcdywa1vss", from:"2027-01-03", until:"2027-01-12"},
+    {h:"s1gea7y4bi", from:"2027-01-10", until:"2027-01-19"},
+    {h:"fkxn4nx9vp", from:"2027-01-17", until:"2027-01-26"},
+    {h:"1ba0zw8cnl1", from:"2027-01-24", until:"2027-02-02"},
+    {h:"5pnxjicx2p", from:"2027-01-31", until:"2027-02-09"},
+    {h:"j9yi8rmn85", from:"2027-02-07", until:"2027-02-16"},
+    {h:"26636jwok0h", from:"2027-02-14", until:"2027-02-23"},
+    {h:"1c722xf11y1", from:"2027-02-21", until:"2027-03-02"},
+    {h:"2cjg7jn25hh", from:"2027-02-28", until:"2027-03-09"},
+    {h:"1d4gglwirtk", from:"2027-03-07", until:"2027-03-16"},
+    {h:"1jgaj1o6zqj", from:"2027-03-14", until:"2027-03-23"},
+    {h:"jq2j90n3v8", from:"2027-03-21", until:"2027-03-30"},
+    {h:"162tl2haonr", from:"2027-03-28", until:"2027-04-06"},
+    {h:"fy4kxnbui3", from:"2027-04-04", until:"2027-04-13"},
+    {h:"2622njj1rll", from:"2027-04-11", until:"2027-04-20"},
+    {h:"zpcxibg0qj", from:"2027-04-18", until:"2027-04-27"},
+    {h:"181l3xupz4e", from:"2027-04-25", until:"2027-05-04"},
+    {h:"1xfb34p90js", from:"2027-05-02", until:"2027-05-11"},
+    {h:"oqpg3zh5s3", from:"2027-05-09", until:"2027-05-18"},
+    {h:"rrb1kl2ew9", from:"2027-05-16", until:"2027-05-25"},
+    {h:"2097x51mii8", from:"2027-05-23", until:"2027-06-01"},
+    {h:"msz9d6lnul", from:"2027-05-30", until:"2027-06-08"},
+    {h:"6z5j7xf0ym", from:"2027-06-06", until:"2027-06-15"},
+    {h:"tce40ej8uw", from:"2027-06-13", until:"2027-06-22"},
+    {h:"1356r9sfl4m", from:"2027-06-20", until:"2027-06-29"},
+    {h:"29ig72g7ou7", from:"2027-06-27", until:"2027-07-06"},
+    {h:"a3h0gmco1c", from:"2027-07-04", until:"2027-07-13"},
+    {h:"2f0u8riga9z", from:"2027-07-11", until:"2027-07-20"},
+    {h:"alfe7dtlng", from:"2027-07-18", until:"2027-07-27"},
+    {h:"ph4wege65", from:"2027-07-25", until:"2027-08-03"},
+    {h:"sdxihx06uy", from:"2027-08-01", until:"2027-08-10"},
+    {h:"20zss24xzx6", from:"2027-08-08", until:"2027-08-17"},
+    {h:"r09d4ykl5", from:"2027-08-15", until:"2027-08-24"},
+    {h:"ugsrnrjb2q", from:"2027-08-22", until:"2027-08-31"},
+    {h:"1qy3sib0pkc", from:"2027-08-29", until:"2027-09-07"},
+    {h:"16eb8n6yqqc", from:"2027-09-05", until:"2027-09-14"},
+    {h:"27ctun6nn9y", from:"2027-09-12", until:"2027-09-21"},
+    {h:"lungj7xhlr", from:"2027-09-19", until:"2027-09-28"},
+    {h:"w1l9m13gaf", from:"2027-09-26", until:"2027-10-05"},
+    {h:"635p200705", from:"2027-10-03", until:"2027-10-12"},
+    {h:"1g4rbs9hyuf", from:"2027-10-10", until:"2027-10-19"},
+    {h:"1yjpw6eyzcj", from:"2027-10-17", until:"2027-10-26"},
+    {h:"1bm9cc8z6rh", from:"2027-10-24", until:"2027-11-02"},
+    {h:"11lwo9vwyy1", from:"2027-10-31", until:"2027-11-09"},
+    {h:"2fhbtzlbw2n", from:"2027-11-07", until:"2027-11-16"},
+    {h:"zb89em1jo2", from:"2027-11-14", until:"2027-11-23"},
+    {h:"13v882pge4j", from:"2027-11-21", until:"2027-11-30"},
+    {h:"15ozs6bqc87", from:"2027-11-28", until:"2027-12-07"},
+    {h:"1jo0cuf3j0h", from:"2027-12-05", until:"2027-12-14"}
   ];
   var KEY="mbj.access";
   function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
   function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
   function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
   function find(h){for(var i=0;i<CODES.length;i++)if(CODES[i].h===h)return CODES[i];return null}
-  function canUnlock(h){var e=find(h);return !!e&&(!e.until||today()<=e.until)}
+  function canUnlock(h){var e=find(h),t=today();return !!e&&(!e.from||t>=e.from)&&(!e.until||t<=e.until)}
+  function retired(h){var e=find(h);return !!e&&!e.tester&&!!e.until&&today()>e.until}
   function stillOk(h){var e=find(h);return !!e&&(!e.tester||canUnlock(h))}   // buyers keep access on devices they already unlocked
   function remember(h){try{localStorage.setItem(KEY,h)}catch(e){}}
   function unlock(){document.body.classList.remove("locked");window.scrollTo(0,0)}
@@ -227,7 +281,7 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     var hc=hash(norm(c));
     if(canUnlock(hc)){remember(hc);unlock();}
     else if(find(hc)&&!document.body.classList.contains("locked")){} // already unlocked on this device
-    else if(find(hc)){document.getElementById("gateErr").textContent="That link uses an old code. Message @themobilebarjourney on Instagram and I'll send you the current one.";}
+    else if(retired(hc)){document.getElementById("gateErr").textContent="That link uses an old code. Message @themobilebarjourney on Instagram and I'll send you the current one.";}
     try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   }
   document.getElementById("gateForm").addEventListener("submit",function(e){
@@ -235,7 +289,7 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     var input=document.getElementById("gateCode"), err=document.getElementById("gateErr"), h=hash(norm(input.value));
     if(!norm(input.value)){err.textContent="Type your access code first.";input.focus();return;}
     if(canUnlock(h)){remember(h);err.textContent="";unlock();}
-    else if(find(h)){err.textContent="That code was replaced with a new one. Message @themobilebarjourney on Instagram and I'll send you the current code.";input.select();}
+    else if(retired(h)){err.textContent="That code was replaced with a new one. Message @themobilebarjourney on Instagram and I'll send you the current code.";input.select();}
     else{err.textContent="That code didn't work. Check your purchase email and try again.";input.select();}
   });
 })();
@@ -552,6 +606,7 @@ function compute(S){
   var total=drinkers*per;
   var b=1+clamp(num(S.buffer,0),0,100)/100;
   var nm=function(s){return "“"+(s.name||"Untitled drink")+"”"};
+  var seen={}; S.sigs.forEach(function(s){var k=String(s.name||"").trim().toLowerCase().replace(/\s+/g," ");if(!k)return;if(seen[k]===1)R.warnings.push("You have two drinks named “"+String(s.name).trim().replace(/\s+/g," ")+"”. They're both being counted, so remove one or rename it.");seen[k]=(seen[k]||0)+1;});
   var all=S.sigs.filter(function(s){return s.ings.some(function(i){return i.amt>0})});
   S.sigs.forEach(function(s){ if(!s.ings.some(function(i){return i.amt>0})) R.warnings.push(nm(s)+" has no ingredient amounts yet, so it isn't counted."); });
   var sigs=all.filter(function(s){return s.kind!=="mocktail"});
@@ -894,12 +949,21 @@ function renderSpiritMix(){
   $("#spiritPick").innerHTML=S.spiritMix.map(function(x,i){return '<button type="button" class="chip pick'+(x.on!==false?' on':'')+'" data-spon="'+i+'" aria-pressed="'+(x.on!==false)+'">'+(x.on!==false?'✓ ':'')+esc(x.name)+'</button>'}).join("");
 }
 var openSig={};
+function normName(n){return String(n||"").trim().toLowerCase().replace(/\s+/g," ")}
+function sigIndexByName(n){var k=normName(n);if(!k)return -1;for(var i=0;i<S.sigs.length;i++)if(normName(S.sigs[i].name)===k)return i;return -1}
+function refreshPicker(){
+  $$("#presetSel option").forEach(function(o){
+    if(!/^[cm]:./.test(o.value))return;
+    var name=o.value.slice(2), added=sigIndexByName(name)>-1;
+    o.disabled=added; o.textContent=name+(added?" (added)":"");
+  });
+}
 function sigSummary(s){
   var parts=s.ings.filter(function(i){return i.amt>0}).map(function(i){return trim(i.amt)+" "+(TYPES[i.type].unit==="each"?"":TYPES[i.type].unit+" ")+(i.name||"?")});
   return parts.length?parts.join(" · "):"No ingredients yet — tap Edit recipe";
 }
 function renderSigs(){
-  var box=$("#sigList");
+  var box=$("#sigList"); refreshPicker();
   if(!S.sigs.length){box.innerHTML='<p class="empty">No drinks yet. Pick a cocktail or mocktail above and tap Add.</p>';return;}
   box.innerHTML=S.sigs.map(function(s,i){
     var open=!!openSig[s.id];
@@ -949,7 +1013,7 @@ document.addEventListener("input",function(e){
   var sig=el.closest&&el.closest(".sig");
   if(sig){
     var s=S.sigs[+sig.getAttribute("data-i")]; if(!s)return;
-    if(el.hasAttribute("data-f")){var f=el.getAttribute("data-f");s[f]=f==="weight"?num(el.value,1):el.value;if(f==="kind")sig.classList.toggle("mock",el.value==="mocktail");}
+    if(el.hasAttribute("data-f")){var f=el.getAttribute("data-f");s[f]=f==="weight"?num(el.value,1):el.value;if(f==="kind")sig.classList.toggle("mock",el.value==="mocktail");if(f==="name")refreshPicker();}
     else if(el.hasAttribute("data-g")){
       var ing=s.ings[+el.closest(".ing").getAttribute("data-j")],g=el.getAttribute("data-g");
       if(g==="amt")ing.amt=Math.max(0,num(el.value,0));
@@ -1004,6 +1068,8 @@ $("#addSigBtn").addEventListener("click",function(){
   if(v==="pick"){toast("Choose a drink from the list first");$("#presetSel").focus();return;}
   var isM=v.indexOf("m:")===0, p=v.replace(/^[cm]:/,"");
   if(v===""&&S.barType==="mocktail")isM=true;
+  if(p){var dupI=sigIndexByName(p);
+    if(dupI>-1){toast(p+" is already in your drinks");var ex=$('.sig[data-i="'+dupI+'"]');if(ex){ex.classList.remove("flash");void ex.offsetWidth;ex.classList.add("flash");ex.scrollIntoView({behavior:"smooth",block:"center"});}$("#presetSel").value="pick";return;}}
   var src=p?(isM?MOCK_PRESETS[p]:PRESETS[p]):null;
   var ings=src?src.map(function(r){return {name:r[0],amt:r[1],type:r[2]}}):
     (isM?[{name:"",amt:3,type:"juice"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]:[{name:"",amt:2,type:"spirit"},{name:"",amt:3,type:"mixer"},{name:"",amt:1,type:"garnish"}]);
