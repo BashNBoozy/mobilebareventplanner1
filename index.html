@@ -180,7 +180,7 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
    Codes are stored as hashes, not plain text. To add or change a code, ask Claude for a new hash.
    Buyers can also unlock with a link: https://mobile-bar-event-planner.vercel.app/?code=YOURCODE */
 (function(){
-  var CODES=["kta8ej3z7z"]; // CHEERS2027
+  var CODES=["kta8ej3z7z","29ud3gxqzua"]; // CHEERS2027 (buyers), TESTDRIVE (testers — remove to shut off)
   var KEY="mbj.access";
   function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
   function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
@@ -249,7 +249,8 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     <div class="seg" data-seg="style">
       <button type="button" data-v="light">Light</button>
       <button type="button" data-v="moderate">Moderate</button>
-      <button type="button" data-v="heavy">Party</button>
+      <button type="button" data-v="heavy">Heavy</button>
+      <button type="button" data-v="rager">Ragers</button>
     </div>
     <p class="hint" id="styleHint"></p>
   </div>
@@ -382,7 +383,8 @@ var OZ750=25.36, OZ175=59.17, OZ1L=33.81;
 var STYLES={
   light:{first:1,rest:0.75,hint:"Sipping crowd — about 1 drink the first hour, then roughly 3 every 4 hours."},
   moderate:{first:2,rest:1,hint:"Typical wedding or party — 2 drinks the first hour, then 1 per hour."},
-  heavy:{first:2.5,rest:1.5,hint:"Celebrating hard — 2–3 drinks the first hour, then 1½ per hour."}
+  heavy:{first:2.5,rest:1.5,hint:"Heavy drinkers — 2–3 drinks the first hour, then 1½ per hour."},
+  rager:{first:3,rest:2,hint:"Ragers — 3 drinks the first hour, then 2 per hour. Stock up and keep the water flowing."}
 };
 var BAR_HINTS={
   full:"Beer, wine, standard mixed drinks, plus any signature cocktails.",
@@ -637,8 +639,8 @@ function compute(S){
   var cool=chillIce*mult, bucket=drinkIce*mult+waterIce, minLb=G>0?G*1*mult:0;
   if(cool+bucket<minLb) bucket=minLb-cool;          // never less than 1 lb per guest
   var coolM=cool*(1+meltPct), bucketM=bucket*(1+meltPct);
-  var b20=Math.ceil(coolM/20), b10=Math.ceil(bucketM/10), b5=Math.ceil(bucketM/5);
-  R.ice={cool:coolM,bucket:bucketM,b20:b20,b10:b10,b5:b5,lb:b20*20+b10*10,
+  var b16=Math.ceil(coolM/16), b20=Math.ceil(coolM/20), b7=Math.ceil(bucketM/7), b5=Math.ceil(bucketM/5);
+  R.ice={cool:coolM,bucket:bucketM,b16:b16,b20:b20,b7:b7,b5:b5,lb:Math.round(coolM+bucketM),
     drink:drinkIce*mult,chill:cool,water:waterIce,melt:(cool+bucket)*meltPct,meltPct:meltPct};
 
   // supplies
@@ -683,8 +685,8 @@ function renderResults(){
   var title=S.eventName.trim()||"Your event";
   var date="";
   if(S.eventDate){var dt=new Date(S.eventDate+"T12:00:00");if(!isNaN(dt))date=dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
-  var styleName={light:"Light",moderate:"Moderate",heavy:"Party"}[S.style];
-  var h='<div class="card"><div class="rhead"><div><h2>'+esc(title)+'</h2><div class="meta">'+[date,fmt(R.G)+" guests",R.H+" hrs",styleName+" drinkers"].filter(Boolean).join(" · ")+'</div></div>'+
+  var styleName={light:"Light",moderate:"Moderate",heavy:"Heavy",rager:"Rager"}[S.style];
+  var h='<div class="card"><div class="rhead"><div><h2>'+esc(title)+'</h2><div class="meta">'+[date,fmt(R.G)+" guests",R.H+" hrs",(S.style==="rager"?"Ragers":styleName+" drinkers")].filter(Boolean).join(" · ")+'</div></div>'+
     '<button class="btn sm" id="copyBtn" type="button">Copy list</button></div>';
   var mock=R.bt==="mocktail", bottles=R.wine.total+(R.toast&&!R.toast.na?R.toast.bottles:0)+R.wineExtra.reduce(function(a,x){return a+parseInt(x.buy)},0);
   var tl=[tile(fmt(R.total),mock?"mocktails":"drinks")];
@@ -738,8 +740,8 @@ function renderResults(){
 }
 function iceRows(R,S){
   var r=[], tip=S.freezer?"Freezer on site: extra unopened bags keep, so add more only for a hot day.":"No freezer: keep bags in closed coolers out of the sun and buy as close to the event as you can.";
-  if(R.ice.b20)r.push({name:"Ice for coolers",buy:R.ice.b20+" × 20 lb bag"+(R.ice.b20===1?"":"s"),d:"Chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
-  if(R.ice.b10)r.push({name:"Ice for drinks",buy:R.ice.b10+" × 10 lb bag"+(R.ice.b10===1?"":"s"),d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
+  if(R.ice.b16)r.push({name:"Ice for coolers",buy:R.ice.b16+" × 16 lb bag"+(R.ice.b16===1?"":"s"),d:"or "+R.ice.b20+" × 20 lb · chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
+  if(R.ice.b7)r.push({name:"Ice for drinks",buy:R.ice.b7+" × 7 lb bag"+(R.ice.b7===1?"":"s"),d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
   if(r.length){var last=r[r.length-1];last.d+=" · "+(R.ice.melt>0?"includes ≈ "+fmt(R.ice.melt)+" lb for melting · ":"")+tip;}
   return r;
 }
