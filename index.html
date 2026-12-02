@@ -263,11 +263,7 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     {h:"15ozs6bqc87", from:"2027-11-28", until:"2027-12-07"},
     {h:"1jo0cuf3j0h", from:"2027-12-05", until:"2027-12-14"}
   ];
-  // Personal links: after a buyer unlocks, the address becomes their own link (?k=...) so bookmarks,
-  // favorites, home-screen icons and new browsers all open unlocked. If one ever gets passed around,
-  // put the part before the dash in REVOKED, e.g. REVOKED=["a1b2c3"], and that link stops working.
-  var REVOKED=[];
-  var KEY="mbj.access", PKEY="mbj.key";
+  var KEY="mbj.access";
   function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
   function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
   function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -277,35 +273,22 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
   function stillOk(h){var e=find(h);return !!e&&(!e.tester||canUnlock(h))}   // buyers keep access on devices they already unlocked
   function remember(h){try{localStorage.setItem(KEY,h)}catch(e){}}
   function unlock(){document.body.classList.remove("locked");window.scrollTo(0,0)}
-  function keyOk(k){var p=String(k||"").toLowerCase().split("-");return p.length===2&&/^[a-z0-9]{6}$/.test(p[0])&&hash("mbj|"+p[0]).slice(0,5)===p[1]&&REVOKED.indexOf(p[0])<0}
-  function myKey(){var k=null;try{k=localStorage.getItem(PKEY)}catch(e){} if(keyOk(k))return k;
-    var id="";while(id.length<6)id+="abcdefghijkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random()*32));
-    k=id+"-"+hash("mbj|"+id).slice(0,5);try{localStorage.setItem(PKEY,k)}catch(e){} return k}
-  function showKey(k){try{history.replaceState(null,"",location.pathname+"?k="+k+location.hash)}catch(e){}}
-  var isTester=false;
   var saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
-  if(saved&&stillOk(saved)){ unlock(); isTester=!!(find(saved)||{}).tester; }
-  var mk=location.search.match(/[?&]k=([^&#]*)/);
-  if(mk){ var kk=decodeURIComponent(mk[1]).toLowerCase();
-    if(keyOk(kk)){ try{localStorage.setItem(PKEY,kk)}catch(e){} unlock(); isTester=false; }
-    else { try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
-      document.getElementById("gateErr").textContent="That link isn't active anymore. Message @themobilebarjourney on Instagram and I'll help you get back in."; } }
-  else { var ks=null; try{ks=localStorage.getItem(PKEY)}catch(e){} if(keyOk(ks)){unlock();isTester=false;showKey(ks);} }
+  if(saved&&stillOk(saved)) unlock();
   var m=location.search.match(/[?&]code=([^&#]*)/);
   if(m){
     var c=""; try{c=decodeURIComponent(m[1].replace(/\+/g," "))}catch(e){}
     var hc=hash(norm(c));
-    if(canUnlock(hc)){remember(hc);unlock();isTester=!!find(hc).tester;}
+    if(canUnlock(hc)){remember(hc);unlock();}
     else if(find(hc)&&!document.body.classList.contains("locked")){} // already unlocked on this device
     else if(retired(hc)){document.getElementById("gateErr").textContent="That link uses an old code. Message @themobilebarjourney on Instagram and I'll send you the current one.";}
     try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   }
-  if(!document.body.classList.contains("locked")&&!isTester&&!/[?&]k=/.test(location.search)) showKey(myKey());
   document.getElementById("gateForm").addEventListener("submit",function(e){
     e.preventDefault();
     var input=document.getElementById("gateCode"), err=document.getElementById("gateErr"), h=hash(norm(input.value));
     if(!norm(input.value)){err.textContent="Type your access code first.";input.focus();return;}
-    if(canUnlock(h)){remember(h);err.textContent="";unlock();if(!find(h).tester)showKey(myKey());}
+    if(canUnlock(h)){remember(h);err.textContent="";unlock();}
     else if(retired(h)){err.textContent="That code was replaced with a new one. Message @themobilebarjourney on Instagram and I'll send you the current code.";input.select();}
     else{err.textContent="That code didn't work. Check your purchase email and try again.";input.select();}
   });
@@ -323,7 +306,6 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
   <div>
     <h2>My events</h2>
     <p class="hint">Name your event in step 1, then tap <b>Save event</b> to come back to it later. Saved on this device and browser only.</p>
-    <p class="hint" style="margin-top:6px"><b>Open it anytime:</b> bookmark this page or add it to your home screen. The address in your browser is your personal link, so please keep it to yourself.</p>
   </div>
   <div class="saved">
     <select id="savedSel" aria-label="Open a saved event"><option value="">Open a saved event…</option></select>
@@ -398,17 +380,6 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
 
     <div id="sigShareRow" class="share"><div class="lbl">Of the cocktails, signature drinks <b data-out="sigShare"></b></div><input type="range" min="0" max="100" step="5" data-bind="sigShare" aria-label="Signature share of cocktails">
       <p class="hint">The rest are standard mixed drinks (vodka soda, rum &amp; coke…).</p></div>
-
-    <div id="bottleRow">
-    <div class="sub">Liquor bottle size</div>
-    <div class="seg" data-seg="bottleSize">
-      <button type="button" data-v="best">Best price</button>
-      <button type="button" data-v="750">750 mL</button>
-      <button type="button" data-v="1L">1 L</button>
-      <button type="button" data-v="175">1.75 L</button>
-    </div>
-    <p class="hint" style="margin-top:6px">Best price picks the cheapest mix of sizes. Choose a size to see the whole list in that size.</p>
-    </div>
 
     <div class="sub">Which wine?</div>
     <div class="seg" data-seg="wineStyle">
@@ -561,16 +532,16 @@ var OLD_SPIRITS='[{"name":"Vodka","pct":30},{"name":"Tequila","pct":20},{"name":
 var DEFAULTS={
   eventName:"",eventDate:"",guests:100,hours:4,nonDrinkPct:10,style:"moderate",barType:"full",
   mix:{beer:30,wine:20,cocktail:50},wineStyle:"white",rose:true,sigShare:40,champagne:false,
-  weather:"indoor",bottleSize:"best",chill:true,supplies:true,water:"jugs",buffer:10,sigs:[],v:3,seltzer:true,naBeer:true,freezer:false
+  weather:"indoor",chill:true,supplies:true,water:"jugs",buffer:10,sigs:[],v:3,seltzer:true,naBeer:true,freezer:false
 };
 for(var k in ADV_DEFAULTS) DEFAULTS[k]=clone(ADV_DEFAULTS[k]);
 
 /* ---------- prices (typical Capital Region NY, editable, saved per device) ---------- */
 var PRICE_DATE="Dec 2026";
 var PRICE_META=[
- ["Drinks",[["liq750","Liquor, 750 mL","bottle",24],["liq1L","Liquor, 1 L","bottle",30],["liq175","Liquor, 1.75 L","bottle",40],["liqueur","Liqueur (triple sec etc.)","750 mL",15],["wine","Wine","bottle",13],["sparkling","Sparkling wine","bottle",13],["cider","Sparkling cider / NA bubbly","bottle",4],["naspirit","Zero-proof spirit","bottle",30],["beer24","Beer","24-pack",22],["seltzer12","Hard seltzer","12-pack",19],["na12","NA beer","12-pack",14]]],
+ ["Drinks",[["liq750","Liquor, 750 mL","bottle",24],["liq175","Liquor, 1.75 L","bottle",36],["liqueur","Liqueur (triple sec etc.)","750 mL",13],["wine","Wine","bottle",14],["sparkling","Sparkling wine","bottle",13],["cider","Sparkling cider / NA bubbly","bottle",4],["naspirit","Zero-proof spirit","bottle",30],["beer24","Beer","24-pack",22],["seltzer12","Hard seltzer","12-pack",19],["na12","NA beer","12-pack",18]]],
  ["Mixers",[["can","Soda / mixer","12 oz can",0.6],["mix1L","Cocktail mix","1 L bottle",10],["juice","Juice","½ gal",4],["syrup","Syrup","750 mL",8],["bitters","Bitters","bottle",9],["other","Other (cold brew etc.)","quart",6]]],
- ["Garnishes",[["lime","Limes","each",0.35],["lemon","Lemons","each",0.65],["orange","Oranges","each",1],["grapefruit","Grapefruit","each",1.25],["herbs","Mint / herbs","bunch",2.5],["cherries","Cocktail cherries","jar",8],["olives","Olives","jar",5],["cucumber","Cucumbers","each",1],["berries","Berries","pint or lb",4],["pineapple","Pineapples","each",3],["coffee","Coffee beans","4 oz bag",7],["garnishOther","Other garnish","each",0.25]]],
+ ["Garnishes",[["lime","Limes","each",0.4],["lemon","Lemons","each",0.65],["orange","Oranges","each",1],["grapefruit","Grapefruit","each",1.25],["herbs","Mint / herbs","bunch",2.5],["cherries","Cocktail cherries","jar",8],["olives","Olives","jar",5],["cucumber","Cucumbers","each",1],["berries","Berries","pint or lb",4],["pineapple","Pineapples","each",3],["coffee","Coffee beans","4 oz bag",7],["garnishOther","Other garnish","each",0.25]]],
  ["Ice, water & supplies",[["ice16","Ice","16 lb bag",6],["ice7","Ice","7 lb bag",3],["waterGal","Water","gallon",1.5],["waterCase","Bottled water","24-pack",6],["cups50","Cocktail cups","50-pack",6],["wineCups50","Wine / flute cups","50-pack",8],["waterCups50","Water cups","50-pack",4],["napkins100","Napkins","100-pack",4],["straws100","Straws / stirrers","100-pack",3]]]
 ];
 var PRICE_DEFAULTS={}; PRICE_META.forEach(function(g){g[1].forEach(function(m){PRICE_DEFAULTS[m[0]]=m[3]})});
@@ -600,7 +571,6 @@ function sanitize(o){
   if(ov<3){ if(JSON.stringify(s.spiritMix.map(function(x){return {name:x.name,pct:x.pct}}))===OLD_SPIRITS)s.spiritMix=clone(ADV_DEFAULTS.spiritMix); if(s.sigShare===60)s.sigShare=40; }
   s.spiritMix.forEach(function(x){x.on=x.on!==false});
   if(!STYLES[s.style])s.style=s.style==="rager"?"heavy":"moderate";
-  if(["best","750","1L","175"].indexOf(s.bottleSize)<0)s.bottleSize="best";
   s.v=3;
   return s;
 }
@@ -722,18 +692,12 @@ function compute(S){
   Object.keys(R.items).forEach(function(k){
     var it=R.items[k], q=it.qty, srcs=Object.keys(it.src).join(", ");
     if(it.type==="spirit"||it.type==="liqueur"){
-      var b750=Math.ceil(q/OZ750);
-      if(it.type==="liqueur"){ liquorBottles+=b750; liquor.push({name:it.name,buy:b750+" × 750 mL",c:b750*PR.liqueur,d:"≈ "+fmt(q)+" oz · "+srcs}); return; }
-      var o750={buy:b750+" × 750 mL",c:b750*PR.liq750,n:b750},
-          nL=Math.ceil(q/OZ1L), o1L={buy:nL+" × 1 L",c:nL*PR.liq1L,n:nL},
-          nH=Math.ceil(q/OZ175), oH={buy:nH+" × 1.75 L",c:nH*PR.liq175,n:nH}, oMix=null;
-      if(q>OZ175*0.9){var h=Math.floor(q/OZ175),rem=q-h*OZ175,r=rem>0.5?Math.ceil(rem/OZ750):0; if(h>0&&r>0)oMix={buy:h+" × 1.75 L + "+r+" × 750 mL",c:h*PR.liq175+r*PR.liq750,n:h+r};}
-      var pick, bs=S.bottleSize;
-      if(bs==="750")pick=o750; else if(bs==="1L")pick=o1L; else if(bs==="175")pick=oH;
-      else { var opts=[o750,o1L]; if(q>OZ175*0.9){opts.push(oH); if(oMix)opts.push(oMix);} pick=opts.reduce(function(a,b){return b.c<a.c-0.001?b:a}); }
-      var others=[o750,o1L,oH].filter(function(o){return o!==pick&&o.buy!==pick.buy}).map(function(o){return o.buy});
-      liquorBottles+=pick.n;
-      liquor.push({name:it.name,buy:pick.buy,c:pick.c,d:"or "+others.join(" or ")+" · ≈ "+fmt(q)+" oz · "+srcs});
+      var b750=Math.ceil(q/OZ750), alt="", h=0, r=0;
+      if(it.type==="spirit"&&q>OZ175*0.9){h=Math.floor(q/OZ175);var rem=q-h*OZ175;r=rem>0.5?Math.ceil(rem/OZ750):0; if(h>0)alt="or "+h+" × 1.75 L"+(r?" + "+r+" × 750 mL":"");}
+      liquorBottles+=b750;
+      var c750=b750*(it.type==="liqueur"?PR.liqueur:PR.liq750), cH=h>0?h*PR.liq175+r*PR.liq750:Infinity;
+      if(cH<c750) liquor.push({name:it.name,buy:h+" × 1.75 L"+(r?" + "+r+" × 750 mL":""),c:cH,d:"or "+b750+" × 750 mL · ≈ "+fmt(q)+" oz · "+srcs});
+      else liquor.push({name:it.name,buy:b750+" × 750 mL",c:c750,d:[alt,"≈ "+fmt(q)+" oz · "+srcs].filter(Boolean).join(" · ")});
     } else if(it.type==="wine"){
       wineExtra.push({name:it.name,buy:Math.ceil(q/OZ750)+" × 750 mL",c:Math.ceil(q/OZ750)*PR.sparkling,d:"≈ "+fmt(q)+" oz · "+srcs});
     } else if(it.type==="naspirit"){
@@ -844,7 +808,7 @@ function renderResults(){
   var tl=[tile(fmt(R.total),mock?"mocktails":"drinks")];
   if(R.beerCaseEq)tl.push(tile(R.beerCaseEq,R.seltzer?"beer + seltzer cases":"beer cases"));
   if(bottles)tl.push(tile(bottles,"wine bottles"));
-  if(R.liquorBottles)tl.push(tile(R.liquorBottles,"liquor bottles"));
+  if(R.liquorBottles)tl.push(tile(R.liquorBottles,"liquor (750s)"));
   if(!mock&&R.mockD>0)tl.push(tile(fmt(R.mockD),"mocktails"));
   tl.push(tile(fmt(R.ice.lb),"lb of ice"));
   if(mock&&R.water&&/gal/.test(R.water[0].buy))tl.push(tile(parseInt(R.water[0].buy),"water gal"));
@@ -952,7 +916,6 @@ function updateDynamicUI(R){
   if(bw){var t=S.mix.beer+S.mix.wine||1;$('[data-out="mix.beer"]').textContent=Math.round(S.mix.beer/t*100)+"%";$('[data-out="mix.wine"]').textContent=Math.round(S.mix.wine/t*100)+"%";}
   var sh=bw?{beer:S.mix.beer,wine:S.mix.wine,cocktail:0}:S.mix, tot=(sh.beer+sh.wine+sh.cocktail)||1;
   $("#mixBar").innerHTML='<i style="width:'+sh.beer/tot*100+'%;background:var(--beer)"></i><i style="width:'+sh.wine/tot*100+'%;background:var(--wine)"></i><i style="width:'+sh.cocktail/tot*100+'%;background:var(--cock)"></i>';
-  $("#bottleRow").hidden=(S.barType==="beerwine"||S.barType==="mocktail");
   $("#sigShareRow").hidden=!(S.barType==="full"&&S.sigs.some(function(s){return s.kind!=="mocktail"}));
   $("#sigHint").innerHTML=mk?"Enter each mocktail recipe for <b>one drink</b>, in ounces unless the unit says otherwise. Only recipes marked <b>Mocktail</b> are poured."
     :bw?"Cocktails aren't poured on a beer &amp; wine bar, but recipes marked <b>Mocktail</b> are poured for your non-drinking guests."
