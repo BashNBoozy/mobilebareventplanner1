@@ -416,8 +416,13 @@ body.locked .top,body.locked .savebar,body.locked .grid,body.locked #jump{displa
     </div>
     <label class="toggle"><span>Freezer on site<small>A big freezer to store the ice means less melts, so you need less</small></span>
       <span class="switch"><input type="checkbox" data-bind="freezer"><i></i></span></label>
-    <label class="toggle"><span>Chilling drinks on ice<small>Beer &amp; white wine in tubs or coolers</small></span>
-      <span class="switch"><input type="checkbox" data-bind="chill"><i></i></span></label>
+    <div class="sub">Keeping beer &amp; wine cold</div>
+    <div class="seg" data-seg="cold">
+      <button type="button" data-v="coolers">Coolers only</button>
+      <button type="button" data-v="nearby">Fridge nearby</button>
+      <button type="button" data-v="bar">Fridge at the bar</button>
+    </div>
+    <p class="hint" id="coldHint"></p>
     <div class="sub">Water</div>
     <div class="seg" data-seg="water">
       <button type="button" data-v="jugs">Gallon jugs</button>
@@ -490,6 +495,11 @@ var BAR_HINTS={
   mocktail:"Alcohol-free — only your mocktail recipes, plus water. Great for dry weddings, showers and school events."
 };
 var MIX_PRESETS={balanced:{beer:30,wine:20,cocktail:50},beer:{beer:45,wine:15,cocktail:40},wine:{beer:20,wine:40,cocktail:40},cocktail:{beer:20,wine:15,cocktail:65}};
+var COLD={
+  coolers:{chill:1,floor:1,hint:"No fridge to use. Beer, seltzer and white wine stay cold in coolers or tubs of ice."},
+  nearby:{chill:0.35,floor:0.75,hint:"There's a fridge on site, but not at the bar. Plan a small cooler of ice at the bar and restock it from the fridge."},
+  bar:{chill:0,floor:0.5,hint:"A fridge right at the bar keeps everything cold, so you only need ice for the drinks themselves."}
+};
 var WINE_STYLES={white:{red:30,white:70},even:{red:50,white:50},red:{red:70,white:30}};
 var TYPES={
   spirit:{label:"Liquor",unit:"oz"}, liqueur:{label:"Liqueur",unit:"oz"}, wine:{label:"Wine / bubbly",unit:"oz"},
@@ -532,7 +542,7 @@ var OLD_SPIRITS='[{"name":"Vodka","pct":30},{"name":"Tequila","pct":20},{"name":
 var DEFAULTS={
   eventName:"",eventDate:"",guests:100,hours:4,nonDrinkPct:10,style:"moderate",barType:"full",
   mix:{beer:30,wine:20,cocktail:50},wineStyle:"white",rose:true,sigShare:40,champagne:false,
-  weather:"indoor",chill:true,supplies:true,water:"jugs",buffer:10,sigs:[],v:3,seltzer:true,naBeer:true,freezer:false
+  weather:"indoor",chill:true,cold:"coolers",supplies:true,water:"jugs",buffer:10,sigs:[],v:3,seltzer:true,naBeer:true,freezer:false
 };
 for(var k in ADV_DEFAULTS) DEFAULTS[k]=clone(ADV_DEFAULTS[k]);
 
@@ -570,6 +580,8 @@ function sanitize(o){
   if(ov<2){ if(s.mockPct===75)s.mockPct=100; }
   if(ov<3){ if(JSON.stringify(s.spiritMix.map(function(x){return {name:x.name,pct:x.pct}}))===OLD_SPIRITS)s.spiritMix=clone(ADV_DEFAULTS.spiritMix); if(s.sigShare===60)s.sigShare=40; }
   s.spiritMix.forEach(function(x){x.on=x.on!==false});
+  if(o.cold===undefined&&o.chill===false)s.cold="bar"; // older saves used the on/off chill switch
+  if(!COLD[s.cold])s.cold="coolers";
   if(!STYLES[s.style])s.style=s.style==="rager"?"heavy":"moderate";
   s.v=3;
   return s;
@@ -736,7 +748,8 @@ function compute(S){
   var mixed=(sigD+stdD+mockD)*b;
   var drinkIce=mixed*0.3;
   var chillIce=0;
-  if(S.chill){ chillIce = (R.beer.cases+(R.seltzer?R.seltzer.packs/2:0)+(R.naBeer?R.naBeer.packs/2:0))*5 + (R.wine.white+R.wine.rose+(R.toast?R.toast.bottles:0)+(R.naToast?R.naToast.bottles:0))*1 + wineExtra.length*1.5; }
+  var cold=COLD[S.cold]||COLD.coolers;
+  if(cold.chill>0){ chillIce = cold.chill*((R.beer.cases+(R.seltzer?R.seltzer.packs/2:0)+(R.naBeer?R.naBeer.packs/2:0))*5 + (R.wine.white+R.wine.rose+(R.toast?R.toast.bottles:0)+(R.naToast?R.naToast.bottles:0))*1 + wineExtra.length*1.5); }
   var mult={indoor:1,outdoor:1.15,hot:1.35}[S.weather]||1;
   // water — everyone drinks water, drinkers or not
   R.water=null; var waterIce=0;
@@ -752,8 +765,8 @@ function compute(S){
     }
   }
   var meltPct=S.freezer?0:({indoor:0.10,outdoor:0.15,hot:0.25}[S.weather]||0.1);
-  var cool=chillIce*mult, bucket=drinkIce*mult+waterIce, minLb=G>0?G*1*mult:0;
-  if(cool+bucket<minLb) bucket=minLb-cool;          // never less than 1 lb per guest
+  var cool=chillIce*mult, bucket=drinkIce*mult+waterIce, minLb=G>0?G*cold.floor*mult:0;
+  if(cool+bucket<minLb) bucket=minLb-cool;          // minimum per guest: 1 lb (coolers), ¾ lb (fridge nearby), ½ lb (fridge at the bar)
   var coolM=cool*(1+meltPct), bucketM=bucket*(1+meltPct);
   var b16=Math.ceil(coolM/16), b20=Math.ceil(coolM/20), b7=Math.ceil(bucketM/7), b5=Math.ceil(bucketM/5);
   R.ice={cool:coolM,bucket:bucketM,b16:b16,b20:b20,b7:b7,b5:b5,lb:Math.round(coolM+bucketM),
@@ -869,7 +882,8 @@ function groupsFor(R,S){
 }
 function iceRows(R,S){
   var r=[], tip=S.freezer?"Freezer on site: extra unopened bags keep, so add more only for a hot day.":"No freezer: keep bags in closed coolers out of the sun and buy as close to the event as you can.";
-  if(R.ice.b16)r.push({name:"Ice for coolers",buy:R.ice.b16+" × 16 lb bag"+(R.ice.b16===1?"":"s"),c:R.ice.b16*PR.ice16,d:"or "+R.ice.b20+" × 20 lb · chilling beer, seltzer & wine · ≈ "+fmt(R.ice.cool)+" lb"});
+  var nearby=S.cold==="nearby";
+  if(R.ice.b16)r.push({name:nearby?"Ice for the bar cooler":"Ice for coolers",buy:R.ice.b16+" × 16 lb bag"+(R.ice.b16===1?"":"s"),c:R.ice.b16*PR.ice16,d:"or "+R.ice.b20+" × 20 lb · "+(nearby?"keeps beer & wine cold at the bar between fridge runs":"chilling beer, seltzer & wine")+" · ≈ "+fmt(R.ice.cool)+" lb"});
   if(R.ice.b7)r.push({name:"Ice for drinks",buy:R.ice.b7+" × 7 lb bag"+(R.ice.b7===1?"":"s"),c:R.ice.b7*PR.ice7,d:"or "+R.ice.b5+" × 5 lb · for the ice bucket"+(R.ice.water?" & water station":"")+" · ≈ "+fmt(R.ice.bucket)+" lb"});
   if(r.length){var last=r[r.length-1];last.d+=" · "+(R.ice.melt>0?"includes ≈ "+fmt(R.ice.melt)+" lb for melting · ":"")+tip;}
   return r;
@@ -927,6 +941,7 @@ function updateDynamicUI(R){
   $$(".seg").forEach(function(seg){var k=seg.getAttribute("data-seg");$$("button",seg).forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===S[k])})});
   $("#styleHint").textContent=STYLES[S.style].hint;
   $("#barHint").textContent=BAR_HINTS[S.barType];
+  $("#coldHint").textContent=(COLD[S.cold]||COLD.coolers).hint;
   $("#waterHint").textContent={jugs:"For a dispenser or container with ice. Includes ice for the station and water cups.",bottled:"Counted in 16.9 oz bottles.",none:"No water on the list."}[S.water]||"";
   $("#drinkersNote").textContent=R?(mk?"That's "+fmt(R.drinkers)+" guests at ~"+trim(Math.round(R.mockPer*10)/10)+" mocktails each.":"That's "+fmt(R.drinkers)+" drinking guests at ~"+trim(Math.round(R.per*10)/10)+" drinks each."):"";
 }
